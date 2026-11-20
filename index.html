@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>アサインAI LP — 4 versions</title>
+<title>アサインAI LP — Demos</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --red: #D70C18; --ink: #121316; --g2: #5B6068; --g3: #9BA1A9; --ln: #E4E7EB; }
@@ -31,40 +31,25 @@
   .themes a { color: var(--g2); text-decoration: none; border-bottom: 1px solid var(--ln); }
   .themes a:hover { color: var(--ink); border-color: var(--ink); }
   div.card .pv { display: block; }
+  .older { margin-top: 72px; border-top: 1px solid var(--ln); }
+  .older > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0 4px; cursor: pointer; }
+  .older > summary::-webkit-details-marker { display: none; }
+  .older > summary h1 { color: var(--g2); transition: color .25s; }
+  .older > summary:hover h1, .older[open] > summary h1 { color: var(--ink); }
+  .older > summary:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 6px; }
+  .older__hint { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ln); background: #fff; font: 500 12px/1 "Heebo", sans-serif; letter-spacing: .06em; color: var(--g2); }
+  .older__hint i { width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .3s; }
+  .older[open] .older__hint i { transform: translateY(2px) rotate(-135deg); }
+  .older__hide, .older[open] .older__show { display: none; }
+  .older[open] .older__hide { display: inline; }
+  .older > summary:hover .older__hint { border-color: var(--ink); color: var(--ink); }
   .note { margin-top: 36px; font-size: 12.5px; line-height: 1.9; color: var(--g2); }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .pv { height: 260px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>アサインAI LP — 4 versions</h1>
-  <p class="lead">Figma <b>アサインAI_案2</b> (4718:25986) redesigned as an AI-service landing page. All four share the same copy and the three interactive feature demos (Figma→Code typing, live voice analysis, job-matching model). <b>V1</b> is the dark direction, <b>V2 / V3</b> are light, and <b>V4</b> uses a dark FV built around エースくん, with a light body. No dot or dot-matrix visuals are used anywhere.</p>
-  <p class="refs">Refs: reactbits Laser Flow (V1, V2) · originkit Striped Waves (V1–V3) · originkit Neon Border (V4) · codedvisuals.com (framed column, pills, two-tone heads, coded UI)</p>
-
-  <div class="grid">
-    <a class="card" href="v1-laser-dark.html">
-      <div class="pv"><iframe src="v1-laser-dark.html?embed" loading="lazy" title="V1"></iframe></div>
-      <div class="meta"><p class="tag">V1 <span>DARK</span></p><h2>Laser / Dark</h2>
-        <p>A red laser falls onto the product card and lights the next feature tile on each pulse. The beam leans toward the cursor. The page stays dark through the concept (braided 人 × 技術 wires), the features and the data, then turns light from 対外活動 down.</p><span class="lnk">Open →</span></div>
-    </a>
-    <a class="card" href="v2-laser-light.html">
-      <div class="pv"><iframe src="v2-laser-light.html?embed" loading="lazy" title="V2"></iframe></div>
-      <div class="meta"><p class="tag">V2 <span>LIGHT</span></p><h2>Laser / Light</h2>
-        <p>The same idea in light mode: a red beam with pink haze on the cool site field, on a white product card. The whole page is light, in the codedvisuals framed-column style.</p><span class="lnk">Open →</span></div>
-    </a>
-    <a class="card" href="v3-wires-light.html">
-      <div class="pv"><iframe src="v3-wires-light.html?embed" loading="lazy" title="V3"></iframe></div>
-      <div class="meta"><p class="tag">V3 <span>LIGHT</span></p><h2>Wires / Light</h2>
-        <p>Two braided bundles, 人 (red) and 技術 (ink), drift across the FV and carry the three feature cards. Lines brighten near the cursor. In the concept section the two bundles merge into 「価値の向上」.</p><span class="lnk">Open →</span></div>
-    </a>
-    <a class="card" href="v4-ace-neon.html">
-      <div class="pv"><iframe src="v4-ace-neon.html?embed" loading="lazy" title="V4"></iframe></div>
-      <div class="meta"><p class="tag">V4 <span>DARK FV + LIGHT</span></p><h2>Neon エースくん</h2>
-        <p>The current FV layout, with the dotted A replaced by a neon line that chases エースくん's outline (hover speeds it up, click fills the whole ring). In the concept section, the A's two legs are 人 and 技術 and its stem is 価値. エースくん is the AI avatar in the demos, and the same neon traces the cards on hover and the data box.</p><span class="lnk">Open →</span></div>
-    </a>
-  </div>
-
-  <h1 style="margin-top:72px">V3 polish — Striped Waves × 6</h1>
+  <h1>V3 polish — Striped Waves × 6</h1>
   <p class="lead">The originkit Striped Waves shader (your code, ported to plain JS) in six placements and motions. Every page has a <b>Blue / Mono / Purple</b> and <b>Light / Dark</b> switch at the bottom left; the choice is kept in the URL. The page accent follows the colour; the ASSIGN logo and the site header stay red. Each version has its own Concept, Feature and Data design. W2–W6 have no frame lines on the content column, and light modes use a cleaner, softer wave.</p>
   <div class="grid">
     <div class="card">
@@ -123,11 +108,43 @@
         <p>A polished V4 demo D. Two arms of 24 blades spiral in with light trails, condense with a shockwave ring and bloom flash, then breathe and loosen. The cursor swirls the orb; click to spiral it again. Cinematic chapters.</p><p class="themes"><a href="v3-w10-vortex.html?c=aurora&m=light">Aurora light</a> · <a href="v3-w10-vortex.html?c=aurora&m=dark">Aurora dark</a> · <a href="v3-w10-vortex.html?c=blue&m=light">Blue light</a> · <a href="v3-w10-vortex.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w10-vortex.html?c=mono&m=light">Mono light</a> · <a href="v3-w10-vortex.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w10-vortex.html?c=purple&m=light">Purple light</a> · <a href="v3-w10-vortex.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w10-vortex.html">Open →</a></div>
     </div>
   </div>
+  <details class="older" id="v1-v4">
+    <summary><h1>アサインAI LP — 4 versions</h1><span class="older__hint"><span class="older__show">Show</span><span class="older__hide">Hide</span> V1–V4<i aria-hidden="true"></i></span></summary>
+    <div class="older__body">
+    <p class="lead">Figma <b>アサインAI_案2</b> (4718:25986) redesigned as an AI-service landing page. All four share the same copy and the three interactive feature demos (Figma→Code typing, live voice analysis, job-matching model). <b>V1</b> is the dark direction, <b>V2 / V3</b> are light, and <b>V4</b> uses a dark FV built around エースくん, with a light body. No dot or dot-matrix visuals are used anywhere.</p>
+    <p class="refs">Refs: reactbits Laser Flow (V1, V2) · originkit Striped Waves (V1–V3) · originkit Neon Border (V4) · codedvisuals.com (framed column, pills, two-tone heads, coded UI)</p>
+
+    <div class="grid">
+      <a class="card" href="v1-laser-dark.html">
+        <div class="pv"><iframe src="v1-laser-dark.html?embed" loading="lazy" title="V1"></iframe></div>
+        <div class="meta"><p class="tag">V1 <span>DARK</span></p><h2>Laser / Dark</h2>
+          <p>A red laser falls onto the product card and lights the next feature tile on each pulse. The beam leans toward the cursor. The page stays dark through the concept (braided 人 × 技術 wires), the features and the data, then turns light from 対外活動 down.</p><span class="lnk">Open →</span></div>
+      </a>
+      <a class="card" href="v2-laser-light.html">
+        <div class="pv"><iframe src="v2-laser-light.html?embed" loading="lazy" title="V2"></iframe></div>
+        <div class="meta"><p class="tag">V2 <span>LIGHT</span></p><h2>Laser / Light</h2>
+          <p>The same idea in light mode: a red beam with pink haze on the cool site field, on a white product card. The whole page is light, in the codedvisuals framed-column style.</p><span class="lnk">Open →</span></div>
+      </a>
+      <a class="card" href="v3-wires-light.html">
+        <div class="pv"><iframe src="v3-wires-light.html?embed" loading="lazy" title="V3"></iframe></div>
+        <div class="meta"><p class="tag">V3 <span>LIGHT</span></p><h2>Wires / Light</h2>
+          <p>Two braided bundles, 人 (red) and 技術 (ink), drift across the FV and carry the three feature cards. Lines brighten near the cursor. In the concept section the two bundles merge into 「価値の向上」.</p><span class="lnk">Open →</span></div>
+      </a>
+      <a class="card" href="v4-ace-neon.html">
+        <div class="pv"><iframe src="v4-ace-neon.html?embed" loading="lazy" title="V4"></iframe></div>
+        <div class="meta"><p class="tag">V4 <span>DARK FV + LIGHT</span></p><h2>Neon エースくん</h2>
+          <p>The current FV layout, with the dotted A replaced by a neon line that chases エースくん's outline (hover speeds it up, click fills the whole ring). In the concept section, the A's two legs are 人 and 技術 and its stem is 価値. エースくん is the AI avatar in the demos, and the same neon traces the cards on hover and the data box.</p><span class="lnk">Open →</span></div>
+      </a>
+    </div>
+    </div>
+  </details>
   <p class="note">Tips: <code>?static</code> freezes every animation in a finished state (for screenshots / Figma import). Copy additions that aren't in Figma are listed in <code>NOTES.md</code>.</p>
 </div>
 <script>
   function fit() { document.querySelectorAll('.pv').forEach((p) => { const f = p.querySelector('iframe'); f.style.transform = `scale(${p.clientWidth / 1536})`; }); }
   fit(); addEventListener('resize', fit);
+  /* the V1–V4 section starts folded: its previews measure 0 wide until opened, so re-fit on toggle */
+  document.querySelectorAll('details.older').forEach((d) => d.addEventListener('toggle', fit));
 </script>
 </body>
 </html>
