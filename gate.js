@@ -31,7 +31,7 @@
     if (document.getElementById('pw-gate')) return;
     var g = document.createElement('div');
     g.id = 'pw-gate';
-    g.innerHTML = '<form autocomplete="off"><h1>アサインAI LP — Demo</h1><p>閲覧にはパスワードが必要です。</p>' +
+    g.innerHTML = '<form autocomplete="off"><h1>アサインAI LP — デモ</h1><p>閲覧にはパスワードが必要です。</p>' +
       '<input id="pw-gate-in" type="password" inputmode="numeric" aria-label="Password" placeholder="Password" autofocus>' +
       '<label><input id="pw-gate-keep" type="checkbox" checked style="height:auto;letter-spacing:0">このブラウザで記憶する</label>' +
       '<button type="submit">表示する</button><div class="err" aria-live="polite"></div></form>';

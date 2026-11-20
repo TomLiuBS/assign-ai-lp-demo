@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="../gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>V4 Orb demos</title>
+<title>V4 オーブデモ</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --ink: #F3F4F6; --g2: rgba(243,244,246,.62); --g3: rgba(243,244,246,.4); --ln: rgba(255,255,255,.1); --bg: #07070B; }
@@ -40,32 +40,32 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">ASSIGN AI · V4 REDESIGN · DEMOS</p>
-  <h1>V4 Orb: choose a blade-forming main visual</h1>
-  <p class="lead">These are FV-only demos for the V4 redesign. They use the blade orb from your <b>AI orb</b> study: bent, twisting membranes with additive glow and bloom. Each demo forms the blades differently and uses a different layout. <b>Drag</b> any of them to rotate the orb with inertia and <b>click</b> to make it pulse (in B, a click switches between the orb and エースくん). Every demo also has palette buttons (Aurora / Blue / Violet / Mono) and Replay in the bar at the bottom. Nothing in the real V4 page has changed yet.</p>
+  <p class="eyebrow">ASSIGN AI · V4 リデザイン · デモ</p>
+  <h1>V4 オーブ：ブレードが形づくるメインビジュアル</h1>
+  <p class="lead">V4 リデザイン用の FV のみのデモです。<b>AI オーブ</b>のスタディをベースにしたブレードオーブ（曲がりねじれる薄い膜が発光し、ブルームで光る）を使っています。デモごとにブレードの形づくり方とレイアウトが異なります。どのデモも<b>ドラッグ</b>で慣性付きの回転、<b>クリック</b>でパルス（B ではオーブとエースくんが切り替わります）。下部のバーでカラー（オーロラ / ブルー / バイオレット / モノ）の切り替えとリプレイができます。</p>
 
   <div class="grid" id="grid"></div>
-  <p class="note">Previews load only when you click them, so the page stays light. Open a demo full-screen for the real feel. All demos use three.js r170. Bloom is off in the light demo (E).</p>
+  <p class="note">プレビューはクリックしたときだけ読み込まれます。実際の印象は全画面で開いてご確認ください。すべて three.js r170 を使用し、ライトのデモ（E）はブルームなしです。</p>
 </div>
 <script>
 const D = [
-  ['a-bloom', 'A', 'Bloom', '#30d6ff', '#e84bff', false, 'The blades unfurl from a single point and spin up into the orb. A short pulse marks the moment it completes, then the copy rises in underneath.', 'Layout: orb on top, copy centred below (a Siri / Apple Intelligence-style stage).'],
-  ['b-ace', 'B', 'エースくん', '#2f6bff', '#9fd0ff', false, 'The orb forms first. Then its six blades flatten, stretch and fly into the ASSIGN "A", two per stroke: the legs and the stem. The A keeps breathing; click to dissolve it back into the orb and click again to rebuild it.', 'Layout: copy left, A right. Ties the AI orb to エースくん.'],
-  ['c-iris', 'C', 'Iris', '#6a3bff', '#ff5bd8', false, 'Thin petals grow into a flat flower, then unfold in depth like an aperture opening and become the 3D orb.', 'Layout: copy left, orb right.'],
-  ['d-vortex', 'D', 'Vortex', '#30d6ff', '#e84bff', false, '18 thin blades spiral in from the edges of the screen and condense into a large, soft orb that glows behind the copy.', 'Layout: centred copy over the orb (strong scrim for legibility).'],
-  ['e-glass', 'E', 'Glass (Light)', '#2f6bff', '#9fd0ff', true, 'The light-mode take: frosted, tinted membranes with a fine rim fall in from above and settle into the orb on a white field.', 'Layout: copy left, orb right. No bloom.'],
-  ['f-scroll', 'F', 'Scroll', '#8d96a3', '#f4f6f9', false, 'The blades start scattered across the whole FV, and scrolling pulls them together. The orb assembles exactly with your scroll, then the copy appears.', 'Layout: pinned FV, orb on top, copy below once formed.'],
+  ['a-bloom', 'A', 'Bloom', '#30d6ff', '#e84bff', false, 'ブレードが1点から花開き、回転しながらオーブになります。完成の瞬間に短いパルスが走り、その下にコピーが浮かび上がります。', 'レイアウト：オーブを上、コピーを中央下に（Siri / Apple Intelligence のようなステージ）。'],
+  ['b-ace', 'B', 'エースくん', '#2f6bff', '#9fd0ff', false, 'まずオーブができ、6枚のブレードが平たく伸びて ASSIGN の「A」へ飛び込みます（脚と軸に2枚ずつ）。A は呼吸し続け、クリックでオーブに戻り、もう一度クリックで A に組み直されます。', 'レイアウト：コピーを左、A を右に。AI オーブとエースくんをつなぐ案。'],
+  ['c-iris', 'C', 'Iris', '#6a3bff', '#ff5bd8', false, '細い花びらが平らな花のように広がり、絞りが開くように奥行き方向へ展開して3Dのオーブになります。', 'レイアウト：コピーを左、オーブを右に。'],
+  ['d-vortex', 'D', 'Vortex', '#30d6ff', '#e84bff', false, '18枚の細いブレードが画面の端から渦を巻いて集まり、コピーの背後で光る大きく柔らかなオーブになります。', 'レイアウト：オーブの上に中央揃えのコピー（読みやすさのため強めのスクリム）。'],
+  ['e-glass', 'E', 'Glass（ライト）', '#2f6bff', '#9fd0ff', true, 'ライトモード版。細い縁取りのある色づいたすりガラスの膜が上から舞い降り、白い地の上でオーブになります。', 'レイアウト：コピーを左、オーブを右に。ブルームなし。'],
+  ['f-scroll', 'F', 'Scroll', '#8d96a3', '#f4f6f9', false, 'ブレードは FV 全体に散らばった状態から始まり、スクロールで集まります。スクロールに合わせてオーブが組み上がり、完成するとコピーが現れます。', 'レイアウト：FV を固定、オーブを上、完成後にコピーを下に表示。'],
 ];
 const grid = document.getElementById('grid');
 grid.innerHTML = D.map(([f, L, name, a, b, light, desc, how]) => `
   <article class="card ${light ? 'is-light' : ''}" style="--a:${a};--b:${b}">
-    <div class="pv" data-src="${f}.html?embed"><div class="pv__play"><span>▶</span>PREVIEW</div></div>
+    <div class="pv" data-src="${f}.html?embed"><div class="pv__play"><span>▶</span>プレビュー</div></div>
     <div class="meta">
-      <p class="tag"><b>${L}</b>V4 · ${light ? 'LIGHT' : 'DARK'}</p>
+      <p class="tag"><b>${L}</b>V4 · ${light ? 'ライト' : 'ダーク'}</p>
       <h2>${name}</h2>
       <p>${desc}</p>
       <p class="how">${how}</p>
-      <div class="row"><a href="${f}.html" target="_blank" rel="noopener">Open full ↗</a><button type="button" data-replay>↻ Replay preview</button></div>
+      <div class="row"><a href="${f}.html" target="_blank" rel="noopener">全画面で開く ↗</a><button type="button" data-replay>↻ もう一度再生</button></div>
     </div>
   </article>`).join('');
 function fit(pv) { const f = pv.querySelector('iframe'); if (f) f.style.transform = `scale(${pv.clientWidth / 1536})`; }
