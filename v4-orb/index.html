@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V4 Orb demos</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #F3F4F6; --g2: rgba(243,244,246,.62); --g3: rgba(243,244,246,.4); --ln: rgba(255,255,255,.1); --bg: #07070B; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Yu Gothic", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(100% - 48px, 1360px); margin: 0 auto; padding: 56px 0 96px; }
+  .eyebrow { font: 500 11px/1 "Heebo", sans-serif; letter-spacing: .22em; color: var(--g3); }
+  h1 { margin-top: 14px; font-size: 30px; letter-spacing: .03em; }
+  .lead { margin-top: 14px; max-width: 880px; font-size: 14px; line-height: 1.95; color: var(--g2); }
+  .lead b { color: var(--ink); }
+  .grid { margin-top: 40px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .card { border-radius: 18px; overflow: hidden; background: #0E0E14; box-shadow: inset 0 0 0 1px var(--ln); display: grid; }
+  .pv { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: radial-gradient(60% 70% at 70% 50%, color-mix(in srgb, var(--a) 26%, transparent), transparent 70%), radial-gradient(40% 50% at 60% 40%, color-mix(in srgb, var(--b) 22%, transparent), transparent 70%), #04040A; cursor: pointer; }
+  .card.is-light .pv { background: radial-gradient(60% 70% at 70% 50%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), #F5F6F9; }
+  .pv iframe { position: absolute; left: 0; top: 0; width: 1536px; height: 864px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .pv__play { position: absolute; inset: 0; display: grid; place-items: center; gap: 10px; align-content: center; color: #fff; font: 500 12px/1 "Heebo", sans-serif; letter-spacing: .14em; transition: opacity .3s; }
+  .card.is-light .pv__play { color: #121316; }
+  .pv__play span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); backdrop-filter: blur(6px); font-size: 18px; }
+  .card.is-light .pv__play span { background: rgba(18,19,22,.06); box-shadow: inset 0 0 0 1px rgba(18,19,22,.15); }
+  .pv.is-live .pv__play { opacity: 0; pointer-events: none; }
+  .meta { display: grid; gap: 8px; padding: 18px 22px 22px; }
+  .tag { display: flex; align-items: center; gap: 10px; font: 500 12px/1 "Heebo", sans-serif; letter-spacing: .12em; color: var(--g3); }
+  .tag b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; font-weight: 700; letter-spacing: 0; }
+  .meta h2 { font-size: 19px; letter-spacing: .03em; }
+  .meta p { font-size: 13px; line-height: 1.85; color: var(--g2); }
+  .meta .how { font-size: 12px; color: var(--g3); }
+  .row { margin-top: 6px; display: flex; gap: 10px; }
+  .row a, .row button { font: 700 12.5px/1 "Yu Gothic", "Noto Sans JP", sans-serif; color: var(--ink); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--ln); border: 0; border-radius: 999px; height: 34px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
+  .row a:hover, .row button:hover { background: rgba(255,255,255,.12); }
+  .note { margin-top: 32px; font-size: 12.5px; line-height: 1.9; color: var(--g3); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">ASSIGN AI · V4 REDESIGN · DEMOS</p>
+  <h1>V4 Orb: choose a blade-forming main visual</h1>
+  <p class="lead">These are FV-only demos for the V4 redesign. They use the blade orb from your <b>AI orb</b> study: bent, twisting membranes with additive glow and bloom. Each demo forms the blades differently and uses a different layout. <b>Drag</b> any of them to rotate the orb with inertia and <b>click</b> to make it pulse (in B, a click switches between the orb and エースくん). Every demo also has palette buttons (Aurora / Blue / Violet / Mono) and Replay in the bar at the bottom. Nothing in the real V4 page has changed yet.</p>
+
+  <div class="grid" id="grid"></div>
+  <p class="note">Previews load only when you click them, so the page stays light. Open a demo full-screen for the real feel. All demos use three.js r170. Bloom is off in the light demo (E).</p>
+</div>
+<script>
+const D = [
+  ['a-bloom', 'A', 'Bloom', '#30d6ff', '#e84bff', false, 'The blades unfurl from a single point and spin up into the orb. A short pulse marks the moment it completes, then the copy rises in underneath.', 'Layout: orb on top, copy centred below (a Siri / Apple Intelligence-style stage).'],
+  ['b-ace', 'B', 'エースくん', '#2f6bff', '#9fd0ff', false, 'The orb forms first. Then its six blades flatten, stretch and fly into the ASSIGN "A", two per stroke: the legs and the stem. The A keeps breathing; click to dissolve it back into the orb and click again to rebuild it.', 'Layout: copy left, A right. Ties the AI orb to エースくん.'],
+  ['c-iris', 'C', 'Iris', '#6a3bff', '#ff5bd8', false, 'Thin petals grow into a flat flower, then unfold in depth like an aperture opening and become the 3D orb.', 'Layout: copy left, orb right.'],
+  ['d-vortex', 'D', 'Vortex', '#30d6ff', '#e84bff', false, '18 thin blades spiral in from the edges of the screen and condense into a large, soft orb that glows behind the copy.', 'Layout: centred copy over the orb (strong scrim for legibility).'],
+  ['e-glass', 'E', 'Glass (Light)', '#2f6bff', '#9fd0ff', true, 'The light-mode take: frosted, tinted membranes with a fine rim fall in from above and settle into the orb on a white field.', 'Layout: copy left, orb right. No bloom.'],
+  ['f-scroll', 'F', 'Scroll', '#8d96a3', '#f4f6f9', false, 'The blades start scattered across the whole FV, and scrolling pulls them together. The orb assembles exactly with your scroll, then the copy appears.', 'Layout: pinned FV, orb on top, copy below once formed.'],
+];
+const grid = document.getElementById('grid');
+grid.innerHTML = D.map(([f, L, name, a, b, light, desc, how]) => `
+  <article class="card ${light ? 'is-light' : ''}" style="--a:${a};--b:${b}">
+    <div class="pv" data-src="${f}.html?embed"><div class="pv__play"><span>▶</span>PREVIEW</div></div>
+    <div class="meta">
+      <p class="tag"><b>${L}</b>V4 · ${light ? 'LIGHT' : 'DARK'}</p>
+      <h2>${name}</h2>
+      <p>${desc}</p>
+      <p class="how">${how}</p>
+      <div class="row"><a href="${f}.html" target="_blank" rel="noopener">Open full ↗</a><button type="button" data-replay>↻ Replay preview</button></div>
+    </div>
+  </article>`).join('');
+function fit(pv) { const f = pv.querySelector('iframe'); if (f) f.style.transform = `scale(${pv.clientWidth / 1536})`; }
+function load(pv) {
+  let f = pv.querySelector('iframe');
+  if (!f) { f = document.createElement('iframe'); f.title = 'preview'; pv.prepend(f); }
+  f.src = pv.dataset.src + '&t=' + Date.now(); pv.classList.add('is-live'); fit(pv);
+}
+grid.addEventListener('click', (e) => {
+  const pv = e.target.closest('.pv'); if (pv) return load(pv);
+  const r = e.target.closest('[data-replay]'); if (r) load(r.closest('.card').querySelector('.pv'));
+});
+addEventListener('resize', () => document.querySelectorAll('.pv').forEach(fit));
+</script>
+</body>
+</html>

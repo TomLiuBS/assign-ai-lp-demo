@@ -1,0 +1,63 @@
+/* FV headline effects (js/fvtext.js). The default line-slide reveal is turned off when an effect runs. */
+.fv__h.fx { position: relative; }
+.fv__h.fx .ln { overflow: visible; }
+.fv__h.fx .ln > span { transform: none !important; transition: none; }
+.fv__h.fx .ch { display: inline; }
+
+/* ---------- W1 vapor: the canvas draws the text; the DOM text stays for selection / a11y ---------- */
+.fx--vapor .ln > span { color: transparent; }
+.fx--vapor.fx--done .ln > span { color: inherit; }
+.fx-vapor { position: absolute; pointer-events: none; z-index: 1; }
+/* the canvas also draws the ASSIGN AI lockup: keep its box (no fade offset), hide the SVGs */
+.fx-vapor-on .lockup.fv__fade { opacity: 1; transform: none; transition: none; }
+.fx-vapor-on .lockup svg { opacity: 0; }
+.fx--vapor { cursor: default; }
+
+/* ---------- W2 decode ---------- */
+.fx--decode .ch { display: inline-block; text-align: center; transition: color .5s, text-shadow .5s; }
+.fx--decode .ch.is-scr { color: var(--acc); opacity: .55; font-weight: 500; }
+.fx--decode .ch.is-ok { animation: decodeok .7s var(--ease) 1 both; }
+@keyframes decodeok { from { color: var(--acc); text-shadow: 0 0 18px color-mix(in srgb, var(--acc) 55%, transparent); } to { color: inherit; text-shadow: none; } }
+.fx--decode:not(.fx--ready):not(.fx--done) .ln > span { opacity: 0; }   /* reduced motion / ?static land on fx--done */
+
+/* ---------- W3 ink: outline under, liquid fill over (clip-path driven per frame) ---------- */
+.fx--ink .ln > span { position: relative; display: inline-block; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--txt) 34%, transparent); }
+.fx--ink .ln > span.fx-hangl { margin-left: -.5em; }
+.fx--ink .ln > span::before, .fx--ink .ln > span::after { content: attr(data-text); position: absolute; left: 0; top: 0; -webkit-text-stroke: 0; pointer-events: none; white-space: nowrap; }
+.fx--ink .ln > span::after { color: var(--txt); clip-path: var(--clip, polygon(0 100%, 100% 100%, 100% 100%, 0 100%)); }
+.fx--ink .ln > span::before { color: var(--acc); clip-path: var(--clip2, polygon(0 100%, 100% 100%, 100% 100%, 0 100%)); opacity: calc(.35 + var(--edge, 1) * .65); }
+.fx--ink.fx--done .ln > span { color: inherit; -webkit-text-stroke: 0; }
+.fx--ink.fx--done .ln > span::before, .fx--ink.fx--done .ln > span::after { display: none; }
+
+/* ---------- W4 slice: two clipped copies over an invisible base ---------- */
+.fx--slice .ln > span { position: relative; display: inline-block; --sx: 0; }
+.fx--slice .sl-base { visibility: hidden; }
+.fx--slice .sl { position: absolute; left: 0; top: 0; white-space: nowrap; transition: transform 1.1s var(--ease), opacity .9s var(--ease); }
+.fx--slice .sl-a { clip-path: polygon(-5% -10%, 105% -10%, 105% 43%, -5% 61%); transform: translateX(calc(14% + var(--sx) * 10px)); opacity: 0; }
+.fx--slice .sl-b { clip-path: polygon(-5% 61%, 105% 43%, 105% 110%, -5% 110%); transform: translateX(calc(-14% - var(--sx) * 10px)); opacity: 0; }
+.fx--slice.fx--in .sl-a { transform: translateX(calc(var(--sx) * 10px)); opacity: 1; }
+.fx--slice.fx--in .sl-b { transform: translateX(calc(var(--sx) * -10px)); opacity: 1; }
+.fx--slice.fx--in .ln:nth-child(2) .sl { transition-delay: .14s; }
+.fx--slice .sl-cut { position: absolute; left: -3%; right: -3%; top: 52%; height: 2px; background: linear-gradient(90deg, transparent, var(--acc) 30%, var(--acc-2) 70%, transparent);
+  transform: rotate(-1.6deg) scaleX(0); transform-origin: left; opacity: 0; transition: transform .9s var(--ease) .2s, opacity .5s ease 1.1s; }
+.fx--slice.fx--in .sl-cut { transform: rotate(-1.6deg) scaleX(1); opacity: 0; animation: cutflash 1.6s var(--ease) .2s 1 both; }
+@keyframes cutflash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.fx--slice.fx--done .sl-base { visibility: visible; }
+.fx--slice.fx--done .sl, .fx--slice.fx--done .sl-cut { display: none; }
+
+/* ---------- W5 steer: spring letters (transform / opacity / --k set per frame) ---------- */
+.fv__h.fx--steer .ch { --k: 0; display: inline-block; transform-origin: 50% 80%; will-change: transform;
+  color: color-mix(in srgb, var(--acc) calc(var(--k) * 100%), var(--txt));
+  text-shadow: 0 0 calc(var(--k) * 22px) color-mix(in srgb, var(--acc) calc(var(--k) * 55%), transparent); }
+.mode-light .fv__h.fx--steer .ch { text-shadow: 0 calc(var(--k) * 6px) calc(var(--k) * 16px) color-mix(in srgb, var(--acc) calc(var(--k) * 22%), transparent); }
+.fx--steer:not(.fx--ready):not(.fx--done) .ln > span { opacity: 0; }
+
+/* ---------- W6 focus pull + scroll split ---------- */
+.fx--focus { --sp: 0; --mx: 0; --my: 0; }
+.fx--focus .ln > span { display: inline-block; opacity: 0; filter: blur(16px); letter-spacing: .45em; transition: opacity 1.4s var(--ease), filter 1.6s var(--ease), letter-spacing 1.8s var(--ease); }
+.fx--focus.fx--in .ln > span { opacity: calc(1 - var(--sp) * .9); filter: blur(calc(var(--sp) * 12px)); letter-spacing: calc(.05em + var(--sp) * .38em);
+  text-shadow: calc(var(--mx) * 5px) calc(var(--my) * 3px) 0 color-mix(in srgb, var(--acc) 38%, transparent); transition: opacity 1.4s var(--ease), filter 1.6s var(--ease), letter-spacing 1.8s var(--ease), text-shadow .6s var(--ease); }
+.fx--focus.fx--live .ln > span { transition: text-shadow .6s var(--ease); }
+.fx--focus .ln:nth-child(1) > span { translate: 0 calc(var(--sp) * -70px); }
+.fx--focus .ln:nth-child(2) > span { translate: 0 calc(var(--sp) * 70px); transition-delay: .15s; }
+.fx--focus.fx--done .ln > span { opacity: 1; filter: none; letter-spacing: inherit; }

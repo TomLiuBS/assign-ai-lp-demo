@@ -1,0 +1,20 @@
+/* W7–W10: blade-orb FVs (v4-orb/blades.js via js/orb-fv.js) */
+.fvw--orb { cursor: grab; user-select: none; }
+.fvw--orb:active { cursor: grabbing; }
+.fvw--orb .fv__orb { position: absolute; inset: 0; }
+.fvw--orb .fvw__copy > * { opacity: 0; transform: translateY(16px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--d, 0s); }
+.fvw--orb.is-formed .fvw__copy > * { opacity: 1; transform: none; }
+.fvw--orb .fvw__copy a, .fvw--orb .fvw__copy button { pointer-events: auto; }
+.fvw--orb .fvw__copy { pointer-events: none; }
+/* copy below the orb */
+.fvw--below .fvw__copy { left: 0; right: 0; top: 62%; bottom: auto; display: grid; justify-items: center; text-align: center; padding: 0 20px; }
+.fvw--below .fv__h { margin-top: 18px; font-size: clamp(30px, 3.1vw, 48px); }
+/* copy over the orb: a stronger scrim */
+.fvw--behind .fvw__scrim { --sw: 38%; --sh: 27%; --sy: 47%; }
+/* scroll-assembled: copy reveal follows the scroll, not the timer */
+.fvw--assemble .fvw__copy > * { opacity: var(--cp, 0); transform: translateY(calc((1 - var(--cp, 0)) * 18px)); transition: none; }
+.is-static .fvw--orb .fvw__copy > * { opacity: 1; transform: none; }
+@media (max-width: 960px) {
+  .fvw--below .fvw__copy, .fvw--orb.fvw--left .fvw__copy { top: auto; bottom: 64px; left: 20px; right: 20px; justify-items: start; text-align: left; padding: 0; align-content: end; }
+  .fvw--below .fv__h { font-size: 26px; }
+}

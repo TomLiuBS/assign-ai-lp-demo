@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — 4 versions</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --red: #D70C18; --ink: #121316; --g2: #5B6068; --g3: #9BA1A9; --ln: #E4E7EB; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Yu Gothic", "Noto Sans JP", sans-serif; color: var(--ink); background: #F6F7F9; -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(100% - 48px, 1400px); margin: 0 auto; padding: 56px 0 80px; }
+  h1 { font-size: 28px; letter-spacing: .03em; }
+  .lead { margin-top: 12px; font-size: 14px; line-height: 1.9; color: var(--g2); max-width: 900px; }
+  .lead b { color: var(--ink); }
+  .refs { margin-top: 10px; font: 500 12px/1.8 "Heebo", sans-serif; color: var(--g3); }
+  .grid { margin-top: 40px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .card { display: grid; border-radius: 16px; border: 1px solid var(--ln); background: #fff; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 30px rgba(16,24,40,.06); transition: transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16,24,40,.04), 0 24px 60px rgba(16,24,40,.12); }
+  .pv { position: relative; height: 420px; overflow: hidden; background: #0B0C0F; border-bottom: 1px solid var(--ln); }
+  .pv iframe { position: absolute; left: 0; top: 0; width: 1536px; height: 1300px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .meta { display: grid; gap: 8px; padding: 20px 22px 24px; }
+  .tag { display: flex; align-items: center; gap: 10px; font: 500 12px/1 "Heebo", sans-serif; letter-spacing: .08em; color: var(--red); }
+  .tag span { color: var(--g3); }
+  .meta h2 { font-size: 19px; letter-spacing: .03em; }
+  .meta p { font-size: 13px; line-height: 1.85; color: var(--g2); }
+  .lnk { justify-self: start; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--red); padding-bottom: 2px; }
+  a.card { color: inherit; text-decoration: none; }
+  .themes { font-size: 11.5px !important; color: var(--g3) !important; }
+  .themes a { color: var(--g2); text-decoration: none; border-bottom: 1px solid var(--ln); }
+  .themes a:hover { color: var(--ink); border-color: var(--ink); }
+  div.card .pv { display: block; }
+  .note { margin-top: 36px; font-size: 12.5px; line-height: 1.9; color: var(--g2); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .pv { height: 260px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>アサインAI LP — 4 versions</h1>
+  <p class="lead">Figma <b>アサインAI_案2</b> (4718:25986) redesigned as an AI-service landing page. All four share the same copy and the three interactive feature demos (Figma→Code typing, live voice analysis, job-matching model). <b>V1</b> is the dark direction, <b>V2 / V3</b> are light, and <b>V4</b> uses a dark FV built around エースくん, with a light body. No dot or dot-matrix visuals are used anywhere.</p>
+  <p class="refs">Refs: reactbits Laser Flow (V1, V2) · originkit Striped Waves (V1–V3) · originkit Neon Border (V4) · codedvisuals.com (framed column, pills, two-tone heads, coded UI)</p>
+
+  <div class="grid">
+    <a class="card" href="v1-laser-dark.html">
+      <div class="pv"><iframe src="v1-laser-dark.html?embed" loading="lazy" title="V1"></iframe></div>
+      <div class="meta"><p class="tag">V1 <span>DARK</span></p><h2>Laser / Dark</h2>
+        <p>A red laser falls onto the product card and lights the next feature tile on each pulse. The beam leans toward the cursor. The page stays dark through the concept (braided 人 × 技術 wires), the features and the data, then turns light from 対外活動 down.</p><span class="lnk">Open →</span></div>
+    </a>
+    <a class="card" href="v2-laser-light.html">
+      <div class="pv"><iframe src="v2-laser-light.html?embed" loading="lazy" title="V2"></iframe></div>
+      <div class="meta"><p class="tag">V2 <span>LIGHT</span></p><h2>Laser / Light</h2>
+        <p>The same idea in light mode: a red beam with pink haze on the cool site field, on a white product card. The whole page is light, in the codedvisuals framed-column style.</p><span class="lnk">Open →</span></div>
+    </a>
+    <a class="card" href="v3-wires-light.html">
+      <div class="pv"><iframe src="v3-wires-light.html?embed" loading="lazy" title="V3"></iframe></div>
+      <div class="meta"><p class="tag">V3 <span>LIGHT</span></p><h2>Wires / Light</h2>
+        <p>Two braided bundles, 人 (red) and 技術 (ink), drift across the FV and carry the three feature cards. Lines brighten near the cursor. In the concept section the two bundles merge into 「価値の向上」.</p><span class="lnk">Open →</span></div>
+    </a>
+    <a class="card" href="v4-ace-neon.html">
+      <div class="pv"><iframe src="v4-ace-neon.html?embed" loading="lazy" title="V4"></iframe></div>
+      <div class="meta"><p class="tag">V4 <span>DARK FV + LIGHT</span></p><h2>Neon エースくん</h2>
+        <p>The current FV layout, with the dotted A replaced by a neon line that chases エースくん's outline (hover speeds it up, click fills the whole ring). In the concept section, the A's two legs are 人 and 技術 and its stem is 価値. エースくん is the AI avatar in the demos, and the same neon traces the cards on hover and the data box.</p><span class="lnk">Open →</span></div>
+    </a>
+  </div>
+
+  <h1 style="margin-top:72px">V3 polish — Striped Waves × 6</h1>
+  <p class="lead">The originkit Striped Waves shader (your code, ported to plain JS) in six placements and motions. Every page has a <b>Blue / Mono / Purple</b> and <b>Light / Dark</b> switch at the bottom left; the choice is kept in the URL. The page accent follows the colour; the ASSIGN logo and the site header stay red. Each version has its own Concept, Feature and Data design. W2–W6 have no frame lines on the content column, and light modes use a cleaner, softer wave.</p>
+  <div class="grid">
+    <div class="card">
+      <a class="pv" href="v3-w1-ribbon.html"><iframe src="v3-w1-ribbon.html?embed" loading="lazy" title="W1"></iframe></a>
+      <div class="meta"><p class="tag">W1 <span>DEFAULT BLUE / DARK</span></p><h2>Ribbon</h2>
+        <p>FV: the originkit look, 128 hairlines in a diagonal S. Sections: merge-diagram concept; bento features with an isometric agent pipeline, a voice orb with a live level ring, and a retrieval fan-out (all tilt toward the cursor); stats data.</p><p class="themes"><a href="v3-w1-ribbon.html?c=blue&m=light">Blue light</a> · <a href="v3-w1-ribbon.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w1-ribbon.html?c=mono&m=light">Mono light</a> · <a href="v3-w1-ribbon.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w1-ribbon.html?c=purple&m=light">Purple light</a> · <a href="v3-w1-ribbon.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w1-ribbon.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w2-horizon.html"><iframe src="v3-w2-horizon.html?embed" loading="lazy" title="W2"></iframe></a>
+      <div class="meta"><p class="tag">W2 <span>DEFAULT MONO / LIGHT</span></p><h2>Horizon</h2>
+        <p>FV: an <b>Interference Ribbons</b> horizon: a ribbon of 88 fine wires drifting and turning over under the copy (sweep the pointer across it to send light along the wires; click to pulse). Sections (editorial horizontal): a full-width statement on a horizon line where 人 and 技術 meet; a pinned horizontal feature track (PR merge, speaker lanes, career radar); data on one long ruler.</p><p class="themes"><a href="v3-w2-horizon.html?c=blue&m=light">Blue light</a> · <a href="v3-w2-horizon.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w2-horizon.html?c=mono&m=light">Mono light</a> · <a href="v3-w2-horizon.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w2-horizon.html?c=purple&m=light">Purple light</a> · <a href="v3-w2-horizon.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w2-horizon.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w3-stream.html"><iframe src="v3-w3-stream.html?embed" loading="lazy" title="W3"></iframe></a>
+      <div class="meta"><p class="tag">W3 <span>DEFAULT PURPLE / DARK</span></p><h2>Stream</h2>
+        <p>FV: an <b>Interference Ribbons</b> stream: fine glowing wires twist down the right third, stacking into bright knots where they turn edge-on (hover / click pulses). Sections (vertical scrollytelling): the concept body lights up sentence by sentence on a rail; a sticky stage swaps the visuals (git log, topic timeline, AI-sorted job table); the data rises in vertical columns.</p><p class="themes"><a href="v3-w3-stream.html?c=blue&m=light">Blue light</a> · <a href="v3-w3-stream.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w3-stream.html?c=mono&m=light">Mono light</a> · <a href="v3-w3-stream.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w3-stream.html?c=purple&m=light">Purple light</a> · <a href="v3-w3-stream.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w3-stream.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w4-bands.html"><iframe src="v3-w4-bands.html?embed" loading="lazy" title="W4"></iframe></a>
+      <div class="meta"><p class="tag">W4 <span>DEFAULT BLUE / LIGHT</span></p><h2>Bands</h2>
+        <p>FV: thick twisting bands from the right. Sections: <b>Ribbon Type</b>: two satin ribbons printed with PEOPLE × TECHNOLOGY / 人の価値を高めるAI活用 interweave in 3D (drag to scrub, click to twist); a tabbed showcase with auto-advance (component factory, needs board, career timeline); data cards with small satin ribbons twisting along their foot, the first in a satin accent gradient.</p><p class="themes"><a href="v3-w4-bands.html?c=blue&m=light">Blue light</a> · <a href="v3-w4-bands.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w4-bands.html?c=mono&m=light">Mono light</a> · <a href="v3-w4-bands.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w4-bands.html?c=purple&m=light">Purple light</a> · <a href="v3-w4-bands.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w4-bands.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w5-steer.html"><iframe src="v3-w5-steer.html?embed" loading="lazy" title="W5"></iframe></a>
+      <div class="meta"><p class="tag">W5 <span>DEFAULT PURPLE / LIGHT</span></p><h2>Steer</h2>
+        <p>FV: the ribbon follows the cursor; click to surge. Sections (interactive): a draggable 人 ↔ 技術 balance chart peaking at 価値の向上; a horizontal accordion (phone app update, live call with captions, swipeable job deck); radial gauges for the data.</p><p class="themes"><a href="v3-w5-steer.html?c=blue&m=light">Blue light</a> · <a href="v3-w5-steer.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w5-steer.html?c=mono&m=light">Mono light</a> · <a href="v3-w5-steer.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w5-steer.html?c=purple&m=light">Purple light</a> · <a href="v3-w5-steer.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w5-steer.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w6-scroll.html"><iframe src="v3-w6-scroll.html?embed" loading="lazy" title="W6"></iframe></a>
+      <div class="meta"><p class="tag">W6 <span>DEFAULT MONO / DARK</span></p><h2>Scroll</h2>
+        <p>A fully scroll-driven page: one wave stays behind everything and reshapes for each section and feature. The concept heading lights up character by character, the feature cards stack like a deck, and the data counts with scroll one figure at a time.</p><p class="themes"><a href="v3-w6-scroll.html?c=blue&m=light">Blue light</a> · <a href="v3-w6-scroll.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w6-scroll.html?c=mono&m=light">Mono light</a> · <a href="v3-w6-scroll.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w6-scroll.html?c=purple&m=light">Purple light</a> · <a href="v3-w6-scroll.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w6-scroll.html">Open →</a></div>
+    </div>
+  </div>
+
+  <h1 style="margin-top:72px">V3 polish — Blade Orb × 4 (W7–W10)</h1>
+  <p class="lead">These four pages use the blade orb from the V4 orb demos (built on your AI orb study) as the FV, with the same Theme panel as W1–W6. The panel also gains an <b>Aurora</b> preset (your study's cyan → magenta). Light / dark rebuilds the orb with the matching material: glowing additive blades on dark, frosted petals on light. Each page has its own Concept / Feature / Data design. The <a href="v4-orb/index.html" style="color:inherit">V4 orb demo picker</a> is still available.</p>
+  <div class="grid">
+    <div class="card">
+      <a class="pv" href="v3-w7-bloom.html"><iframe src="v3-w7-bloom.html?embed" loading="lazy" title="W7"></iframe></a>
+      <div class="meta"><p class="tag">W7 <span>BLADE ORB · DEFAULT AURORA / DARK</span></p><h2>Bloom</h2>
+        <p>From V4 demo A. The blade orb unfurls from a single point and spins up, then the copy rises in underneath. Drag to rotate; click to pulse. Orbital sections.</p><p class="themes"><a href="v3-w7-bloom.html?c=aurora&m=light">Aurora light</a> · <a href="v3-w7-bloom.html?c=aurora&m=dark">Aurora dark</a> · <a href="v3-w7-bloom.html?c=blue&m=light">Blue light</a> · <a href="v3-w7-bloom.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w7-bloom.html?c=mono&m=light">Mono light</a> · <a href="v3-w7-bloom.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w7-bloom.html?c=purple&m=light">Purple light</a> · <a href="v3-w7-bloom.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w7-bloom.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w8-glass.html"><iframe src="v3-w8-glass.html?embed" loading="lazy" title="W8"></iframe></a>
+      <div class="meta"><p class="tag">W8 <span>BLADE ORB · DEFAULT BLUE / LIGHT</span></p><h2>Glass</h2>
+        <p>From V4 demo E. Frosted, tinted blade petals fall in and settle on a light field; switching to dark turns them into glowing additive blades. Frosted-glass sections.</p><p class="themes"><a href="v3-w8-glass.html?c=aurora&m=light">Aurora light</a> · <a href="v3-w8-glass.html?c=aurora&m=dark">Aurora dark</a> · <a href="v3-w8-glass.html?c=blue&m=light">Blue light</a> · <a href="v3-w8-glass.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w8-glass.html?c=mono&m=light">Mono light</a> · <a href="v3-w8-glass.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w8-glass.html?c=purple&m=light">Purple light</a> · <a href="v3-w8-glass.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w8-glass.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w9-assemble.html"><iframe src="v3-w9-assemble.html?embed" loading="lazy" title="W9"></iframe></a>
+      <div class="meta"><p class="tag">W9 <span>BLADE ORB · DEFAULT MONO / DARK</span></p><h2>Assemble</h2>
+        <p>From V4 demo F. The FV is pinned and the scattered blades assemble into the orb exactly with your scroll; the copy appears once it is whole. Assembly-themed sections.</p><p class="themes"><a href="v3-w9-assemble.html?c=aurora&m=light">Aurora light</a> · <a href="v3-w9-assemble.html?c=aurora&m=dark">Aurora dark</a> · <a href="v3-w9-assemble.html?c=blue&m=light">Blue light</a> · <a href="v3-w9-assemble.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w9-assemble.html?c=mono&m=light">Mono light</a> · <a href="v3-w9-assemble.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w9-assemble.html?c=purple&m=light">Purple light</a> · <a href="v3-w9-assemble.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w9-assemble.html">Open →</a></div>
+    </div>
+    <div class="card">
+      <a class="pv" href="v3-w10-vortex.html"><iframe src="v3-w10-vortex.html?embed" loading="lazy" title="W10"></iframe></a>
+      <div class="meta"><p class="tag">W10 <span>BLADE ORB · DEFAULT PURPLE / DARK</span></p><h2>Vortex</h2>
+        <p>A polished V4 demo D. Two arms of 24 blades spiral in with light trails, condense with a shockwave ring and bloom flash, then breathe and loosen. The cursor swirls the orb; click to spiral it again. Cinematic chapters.</p><p class="themes"><a href="v3-w10-vortex.html?c=aurora&m=light">Aurora light</a> · <a href="v3-w10-vortex.html?c=aurora&m=dark">Aurora dark</a> · <a href="v3-w10-vortex.html?c=blue&m=light">Blue light</a> · <a href="v3-w10-vortex.html?c=blue&m=dark">Blue dark</a> · <a href="v3-w10-vortex.html?c=mono&m=light">Mono light</a> · <a href="v3-w10-vortex.html?c=mono&m=dark">Mono dark</a> · <a href="v3-w10-vortex.html?c=purple&m=light">Purple light</a> · <a href="v3-w10-vortex.html?c=purple&m=dark">Purple dark</a></p><a class="lnk" href="v3-w10-vortex.html">Open →</a></div>
+    </div>
+  </div>
+  <p class="note">Tips: <code>?static</code> freezes every animation in a finished state (for screenshots / Figma import). Copy additions that aren't in Figma are listed in <code>NOTES.md</code>.</p>
+</div>
+<script>
+  function fit() { document.querySelectorAll('.pv').forEach((p) => { const f = p.querySelector('iframe'); f.style.transform = `scale(${p.clientWidth / 1536})`; }); }
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — V3 Wires / Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/site.css">
+<link rel="stylesheet" href="css/lp.css">
+</head>
+<body class="v3">
+<div data-sec="header"></div>
+
+<!-- FV: braided wires (人 × 技術) carry the three features -->
+<section class="fv fv--wires t-light" id="fv">
+  <canvas class="fv__gl"></canvas>
+  <span class="strand" style="--c:var(--red)"><i></i>人<small>PEOPLE</small></span>
+  <span class="strand" style="--c:var(--txt-2)"><i></i>技術<small>TECHNOLOGY</small></span>
+  <div class="fv__center">
+    <p class="lockup fv__fade" style="--d:.1s"><svg class="logo logo--assign" aria-label="ASSIGN"><use href="#lg-assign"/></svg><svg class="lg-ai" viewBox="0 0 62 51.38" aria-label="AI"><path fill="currentColor" d="M26.8276 11.3988L42.2502 51.3795H30.8277L21.133 26.2047L11.4066 51.3795H0L15.421 11.3988V0H26.8276V11.3988Z"/><rect fill="currentColor" x="50.4" y="11.4" width="11.4" height="39.98"/></svg></p>
+    <h1 class="fv__h"><span class="ln"><span style="--d:.25s">キャリア形成を実現する</span></span><span class="ln"><span style="--d:.4s"><span class="hang">「</span>人の価値を高めるAI活用」</span></span></h1>
+  </div>
+  <div class="riders fv__fade" style="--d:.8s">
+    <div class="rider" data-f=".2"><button class="rider__card" type="button" data-go="0"><span class="rider__ico" data-mini="code"></span><span class="rider__t"><b>01</b><span>AI駆動開発</span><small>Figma to Code</small></span></button><i class="rider__stem"></i></div>
+    <div class="rider" data-f=".5"><button class="rider__card" type="button" data-go="1"><span class="rider__ico" data-mini="wave"></span><span class="rider__t"><b>02</b><span>音声解析</span><small>面談・説明会の音声データ</small></span></button><i class="rider__stem"></i></div>
+    <div class="rider" data-f=".8"><button class="rider__card" type="button" data-go="2"><span class="rider__ico" data-mini="match"></span><span class="rider__t"><b>03</b><span>求人案解析</span><small>キャリアプランを叶える条件提案</small></span></button><i class="rider__stem"></i></div>
+  </div>
+</section>
+
+<div data-sec="crumb"></div>
+<div data-sec="concept" data-tone="light" data-variant="merge"></div>
+<div data-sec="features" data-tone="light"></div>
+<div data-sec="data" data-tone="light"></div>
+<div data-sec="outreach"></div>
+<div data-sec="news"></div>
+<div data-sec="app"></div>
+<div data-sec="footer"></div>
+
+<script src="shared/sprite.js"></script>
+<script src="js/sections.js"></script>
+<script src="js/wires.js"></script>
+<script src="js/laser.js"></script>
+<script src="js/neon.js"></script>
+<script src="js/lp.js"></script>
+<script>
+(function () {
+  const sp = LP.sp();
+  const fv = document.getElementById('fv'), c = fv.querySelector('.fv__gl');
+  const w = new Wires(c, Object.assign({ host: fv, len: 1.05, amp: 46, amp2: 18, braid: 44, radius: 50, speed: .5,
+    bundles: [{ n: 32, rgb: [215, 12, 24], hot: [255, 44, 44], alpha: .55, side: 1, glow: .6 }, { n: 32, rgb: [40, 42, 48], hot: [18, 19, 22], alpha: .3, side: -1, phase: .6, glow: .5 }] },
+    sp ? { angle: -0.12, cx: .5, cy: .56, amp: 30, braid: 28, radius: 34 } : { angle: -0.06, cx: .5, cy: .73 }));
+  const st = fv.querySelectorAll('.strand'), riders = [...fv.querySelectorAll('.rider')];
+  w.onFrame = (W) => {
+    [[st[0], sp ? .2 : .12, 0, 0, 36], [st[1], sp ? .55 : .34, 1, 0, 40]].forEach(([el, f, b, ox, oy]) => {
+      const p = W.pointAt(f, b); el.style.transform = `translate(${(p.x + ox).toFixed(1)}px, ${(p.y + oy).toFixed(1)}px)`; });
+    if (LP.sp()) { riders.forEach((r) => (r.style.transform = '')); return; }
+    riders.forEach((r) => { const p = W.pointAt(+r.dataset.f, null);
+      r.style.transform = `translate(${(p.x - r.offsetWidth / 2).toFixed(1)}px, ${(p.y - r.offsetHeight - 26).toFixed(1)}px)`; });
+  };
+  w.draw();
+  const dc = document.querySelector('.data__gl');
+  if (dc) new Wires(dc, { host: dc.parentElement, angle: .1, cx: .5, cy: .66, amp: 40, amp2: 16, braid: 34, radius: 42, speed: .4, timeScale: .8,
+    bundles: [{ n: 22, rgb: [215, 12, 24], alpha: .16, side: 1, glow: .35 }, { n: 22, rgb: [36, 38, 44], alpha: .08, side: -1, phase: .6, glow: .3 }] });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — W10 Vortex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/site.css">
+<link rel="stylesheet" href="css/lp.css">
+<link rel="stylesheet" href="css/wv.css">
+<link rel="stylesheet" href="css/orb.css">
+<link rel="stylesheet" href="css/w10.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div data-sec="header"></div>
+
+<section class="fv fvw fvw--orb fvw--center fvw--behind t-dark" id="fv">
+  <div class="fv__orb" id="orb"></div>
+  <div class="fvw__scrim" style=""></div>
+  <div class="fvw__copy">
+    <p class="lockup" style="--d:.1s"><svg class="logo logo--assign" aria-label="ASSIGN"><use href="#lg-assign"/></svg><svg class="lg-ai" viewBox="0 0 62 51.38" aria-label="AI"><path fill="currentColor" d="M26.8276 11.3988L42.2502 51.3795H30.8277L21.133 26.2047L11.4066 51.3795H0L15.421 11.3988V0H26.8276V11.3988Z"/><rect fill="currentColor" x="50.4" y="11.4" width="11.4" height="39.98"/></svg></p>
+    <h1 class="fv__h" style="--d:.12s"><span class="ln"><span>キャリア形成を実現する</span></span><span class="ln"><span><span class="hang">「</span>人の価値を高めるAI活用」</span></span></h1>
+  </div>
+  <p class="fvw__hint"><i></i>カーソルで渦を回す・クリックでもう一度</p>
+  <p class="fv__scroll">SCROLL<i></i></p>
+</section>
+
+<div data-sec="crumb"></div>
+<!-- ===== W10 · Concept: the statement inside a slowly turning type ring (css/w10.css · js/w10.js) ===== -->
+<section class="w10c t-dark" id="concept" data-themable>
+  <div class="w10c__glow" aria-hidden="true"></div>
+  <div class="w10c__swirl" aria-hidden="true"></div>
+  <div class="w10ring" aria-hidden="true"></div>
+  <div class="w10c__in">
+    <span class="pill" data-rv>Service Concept</span>
+    <h2 class="w10c__h" data-rv style="--d:.08s"><span class="dim">技術は、</span>人の価値を<br>高めるために。</h2>
+    <div class="w10c__body" data-rv style="--d:.16s">
+      <p>アサインは、「人」と「技術」の力でキャリアをサポートしています。<br>技術活用は、その方向性が重要です。</p>
+      <p>省力化やコストカットではなく、<br>＊＊価値の向上を目的に、<br>業界最先端のテクノロジー活用をご紹介します。</p>
+    </div>
+    <div class="w10c__cta" data-rv style="--d:.24s">
+      <a class="lbtn lbtn--red" href="#">ASSIGNに会員登録<svg class="icon"><use href="#ic-arrow"/></svg></a>
+      <a class="lbtn lbtn--line" href="#">エンジニア採用ページ<svg class="icon"><use href="#ic-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== W10 · Features: three full-viewport chapters ===== -->
+<section class="w10f t-dark" id="features" data-themable>
+  <header class="w10f__head sh sh--c">
+    <span class="pill" data-rv>Service Feature</span>
+    <h2 class="sh__h" data-rv style="--d:.08s"><span>サービス特長</span><span class="dim">人の価値を高める、3つのAI活用。</span></h2>
+  </header>
+  <div class="w10f__chs">
+    <nav class="w10nav" aria-label="サービス特長"><div class="w10nav__in">
+      <button class="w10nav__i" type="button" data-go="0" aria-label="01 AI駆動開発"><b>01</b><i><s></s></i></button>
+      <button class="w10nav__i" type="button" data-go="1" aria-label="02 音声解析"><b>02</b><i><s></s></i></button>
+      <button class="w10nav__i" type="button" data-go="2" aria-label="03 求人案解析"><b>03</b><i><s></s></i></button>
+    </div></nav>
+
+    <article class="w10ch" data-feature="01">
+      <p class="w10ch__num" aria-hidden="true">01</p>
+      <div class="w10ch__vis"><div class="stage-wrap" style="--sw:720;--sh:540"><div class="stage">
+        <div class="w10v w10rain" data-w10="rain">
+          <p class="w10v__lbl"><span>FIGMA TO CODE</span><em>AI駆動開発</em></p>
+          <canvas class="w10v__cv" aria-hidden="true"></canvas>
+          <div class="w10cmp">
+            <span class="w10cmp__tag">&lt;JobCard /&gt;</span>
+            <div class="w10cmp__card">
+              <svg class="w10cmp__edge" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="14" pathLength="1"/></svg>
+              <div class="w10cmp__top w10cmp__p"><i class="w10cmp__logo"></i><div><b>株式会社〇〇</b><small>事業企画｜東京</small></div><span class="w10cmp__new">新着</span></div>
+              <div class="w10cmp__chips w10cmp__p" style="--i:1"><span class="is-ink">リモート可</span><span>正社員</span></div>
+              <i class="w10sk w10cmp__p" style="--i:2;width:88%"></i><i class="w10sk w10cmp__p" style="--i:3;width:60%"></i>
+              <div class="w10cmp__ft w10cmp__p" style="--i:4"><span class="w10cmp__btn">応募する</span><em>詳しく見る →</em></div>
+              <span class="w10cmp__hd" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="w10cmp__dim">Card / Job</span>
+              <span class="w10cmp__test">テスト<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.2L9.5 3.8"/></svg></span>
+            </div>
+          </div>
+          <p class="w10cnt"><span>年間</span><b data-n>70</b><span>回以上のアップデート</span></p>
+        </div>
+      </div></div></div>
+      <div class="w10ch__txt">
+        <p class="w10ch__no" data-rv><span>SERVICE FEATURE 01</span><em>AI駆動開発</em></p>
+        <h3 class="w10ch__ttl" data-rv style="--d:.06s">年間70回以上のアップデートを<br>実現するAI駆動開発</h3>
+        <p class="w10ch__body" data-rv style="--d:.12s">アサインでは就活時から転職、その先の活躍支援まで一貫するために基幹システムは全て内製化。求職者起点の両面エージェントの実現している高速開発プロセス。</p>
+        <ul class="f2checks" data-rv style="--d:.18s"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul>
+      </div>
+    </article>
+
+    <article class="w10ch w10ch--r" data-feature="02">
+      <p class="w10ch__num" aria-hidden="true">02</p>
+      <div class="w10ch__vis"><div class="stage-wrap" style="--sw:720;--sh:540"><div class="stage">
+        <div class="w10v w10voice" data-w10="voice">
+          <p class="w10v__lbl"><span>VOICE</span><em>面談音声の解析</em></p>
+          <button class="w10v__re" type="button" aria-label="もう一度再生"><svg viewBox="0 0 16 16"><path d="M13.2 8.6A5.3 5.3 0 1 1 11.6 4"/><path d="M12.4 1.8v2.8H9.6"/></svg>REPLAY</button>
+          <div class="w10voice__state" aria-hidden="true"><span class="w10voice__mic"><svg viewBox="0 0 16 16"><rect x="5.6" y="1.6" width="4.8" height="8.2" rx="2.4"/><path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v2"/></svg></span><em>聞き取り中</em><b>00:00</b></div>
+          <p class="w10voice__tx"><b>求職者</b><span>年収は上げたいです。リモートで働けると嬉しいですし、将来はマネジメントにも挑戦したいです。</span></p>
+          <div class="w10per w10card">
+            <div class="w10per__hd"><span class="w10per__av" aria-hidden="true"></span><div class="w10per__who"><b>求職者</b><i class="w10sk" style="width:132px"></i><i class="w10sk" style="width:86px"></i></div><span class="w10per__ai">AI</span></div>
+            <p class="w10per__h">抽出された要望</p>
+            <div class="w10per__tags">
+              <span class="w10tag" style="--conf:.92"><b>年収アップ</b><i></i></span>
+              <span class="w10tag" style="--conf:.84"><b>リモート可</b><i></i></span>
+              <span class="w10tag" style="--conf:.71"><b>マネジメント志向</b><i></i></span>
+            </div>
+            <p class="w10per__ft">支援方針に反映</p>
+          </div>
+          <canvas class="w10v__cv" aria-hidden="true"></canvas>
+        </div>
+      </div></div></div>
+      <div class="w10ch__txt">
+        <p class="w10ch__no" data-rv><span>SERVICE FEATURE 02</span><em>音声解析</em></p>
+        <h3 class="w10ch__ttl" data-rv style="--d:.06s">面談の“声”から、<br>一人ひとりの要望を読み解く音声解析</h3>
+        <p class="w10ch__body" data-rv style="--d:.12s">面談や説明会音声データを解析し、一人ひとりの要望に最適な支援を。</p>
+        <ul class="f2checks" data-rv style="--d:.18s"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul>
+      </div>
+    </article>
+
+    <article class="w10ch" data-feature="03">
+      <p class="w10ch__num" aria-hidden="true">03</p>
+      <div class="w10ch__vis"><div class="stage-wrap" style="--sw:720;--sh:540"><div class="stage">
+        <div class="w10v w10reel" data-w10="reels">
+          <p class="w10v__lbl"><span>MATCHING</span><em>求人案解析</em></p>
+          <button class="w10v__re w10reel__spin" type="button" aria-label="もう一度回す"><svg viewBox="0 0 16 16"><path d="M13.2 8.6A5.3 5.3 0 1 1 11.6 4"/><path d="M12.4 1.8v2.8H9.6"/></svg>SPIN</button>
+          <p class="w10reel__q"><span>キャリアプラン</span>事業企画 × リモート × 年収アップ</p>
+          <div class="w10reel__row">
+            <div class="w10rl"><p class="w10rl__h">職種<svg viewBox="0 0 14 14"><path d="M3 7.4l2.6 2.4L11 4.4"/></svg></p><div class="w10rl__win"><ul class="w10rl__strip"></ul></div></div>
+            <div class="w10rl w10rl--warn"><p class="w10rl__h">勤務地<svg viewBox="0 0 14 14"><path d="M3 7.4l2.6 2.4L11 4.4"/></svg></p><div class="w10rl__win"><ul class="w10rl__strip"></ul></div></div>
+            <div class="w10rl"><p class="w10rl__h">働き方<svg viewBox="0 0 14 14"><path d="M3 7.4l2.6 2.4L11 4.4"/></svg></p><div class="w10rl__win"><ul class="w10rl__strip"></ul></div></div>
+            <div class="w10rl"><p class="w10rl__h">年収<svg viewBox="0 0 14 14"><path d="M3 7.4l2.6 2.4L11 4.4"/></svg></p><div class="w10rl__win"><ul class="w10rl__strip"></ul></div></div>
+          </div>
+          <svg class="w10reel__wire" viewBox="0 0 720 540" aria-hidden="true">
+            <path pathLength="1" d="M111 326V336C111 356 360 346 360 366"/><path pathLength="1" d="M277 326V336C277 354 360 348 360 366"/>
+            <path pathLength="1" d="M443 326V336C443 354 360 348 360 366"/><path pathLength="1" d="M609 326V336C609 356 360 346 360 366"/>
+            <path pathLength="1" d="M360 362V376"/>
+          </svg>
+          <div class="w10prop w10card">
+            <p class="w10prop__h"><span>PROPOSAL</span><em>提案 01</em></p>
+            <p class="w10prop__t">株式会社〇〇｜事業企画</p>
+            <p class="w10prop__f"><span class="w10flag">魅力 年収・リモート</span><span class="w10flag w10flag--warn">懸念 勤務地</span></p>
+          </div>
+        </div>
+      </div></div></div>
+      <div class="w10ch__txt">
+        <p class="w10ch__no" data-rv><span>SERVICE FEATURE 03</span><em>求人案解析</em></p>
+        <h3 class="w10ch__ttl" data-rv style="--d:.06s">キャリアプランを叶える<br>条件提案を実現する求人案解析</h3>
+        <p class="w10ch__body" data-rv style="--d:.12s">＊件以上の案件から、提案するために＊＊はデータを＊＊＊＊解析</p>
+        <ul class="f2checks" data-rv style="--d:.18s"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== W10 · Data: odometer figures ===== -->
+<section class="w10d t-dark" id="data" data-themable>
+  <div class="w10d__glow" aria-hidden="true"></div>
+  <div class="w10d__ring" aria-hidden="true"><i></i></div>
+  <div class="w10d__in">
+    <header class="w10d__head sh">
+      <span class="pill" data-rv>Our Data</span>
+      <h2 class="sh__h" data-rv style="--d:.08s"><span>AI活用による顧客価値向上を</span><span class="dim">支える独自のデータ</span></h2>
+    </header>
+    <ol class="w10d__list">
+      <li class="w10od"><p class="w10od__lbl"><b>01</b>キャリア登録者数</p><p class="w10od__fig"><span class="w10od__num" data-v="100">100</span><span class="w10od__u">万人</span></p><i class="w10od__line" aria-hidden="true"></i></li>
+      <li class="w10od"><p class="w10od__lbl"><b>02</b>1ヶ月の伴走連絡数</p><p class="w10od__fig"><span class="w10od__num" data-v="4000">4000</span><span class="w10od__u w10od__u--plus">+</span></p><i class="w10od__line" aria-hidden="true"></i></li>
+      <li class="w10od"><p class="w10od__lbl"><b>03</b>1ヶ月のキャリア診断数</p><p class="w10od__fig"><span class="w10od__num" data-v="10000">10000</span><span class="w10od__u w10od__u--plus">+</span></p><i class="w10od__line" aria-hidden="true"></i></li>
+    </ol>
+  </div>
+</section>
+<div data-sec="outreach"></div>
+<div data-sec="news"></div>
+<div data-sec="app"></div>
+<div data-sec="footer"></div>
+
+<script src="shared/sprite.js"></script>
+<script>window.WV = { acc: 'purple', mode: 'dark', noFrame: true }; window.LP_VSW = [['v3-w1-ribbon.html','W1 Ribbon'],['v3-w2-horizon.html','W2 Horizon'],['v3-w3-stream.html','W3 Stream'],['v3-w4-bands.html','W4 Bands'],['v3-w5-steer.html','W5 Steer'],['v3-w6-scroll.html','W6 Scroll'],['v3-w7-bloom.html','W7 Bloom'],['v3-w8-glass.html','W8 Glass'],['v3-w9-assemble.html','W9 Assemble'],['v3-w10-vortex.html','W10 Vortex'],['index.html','Index']];</script>
+<script src="js/sections.js"></script>
+<script src="js/striped-waves.js"></script>
+<script src="js/wv.js"></script>
+<script src="js/lp.js"></script>
+<script src="js/feat2.js"></script>
+<script src="js/w10.js"></script>
+<script>
+(function () {
+  const dc = document.querySelector('.data__gl');
+  if (dc) LP.addWaves(dc, { preset: 4, density: 60, lineWidth: 60, angle: -8, glowOnHover: false, params: { posY: -0.2, falloff: 0.8 } }, 'section');
+})();
+</script>
+<script type="module">
+import { mountOrb } from './js/orb-fv.js';
+const fv = document.getElementById('fv');
+let tm = 0;
+mountOrb({ host: document.getElementById('orb'), fv, opts: {"mode": "vortex2", "x": 0, "y": 0, "size": 1.12},
+  onMake: (api, formed) => { clearTimeout(tm); if (formed || LP.reduced) fv.classList.add('is-formed'); else tm = setTimeout(() => fv.classList.add('is-formed'), 3000); } });
+</script>
+</body>
+</html>

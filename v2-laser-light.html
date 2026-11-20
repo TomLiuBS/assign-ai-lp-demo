@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — V2 Laser / Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/site.css">
+<link rel="stylesheet" href="css/lp.css">
+</head>
+<body class="v2">
+<div data-sec="header"></div>
+
+<!-- FV: a laser beam lands on the product card -->
+<section class="fv fv--laser t-light" id="fv">
+  <canvas class="fv__gl"></canvas>
+  <div class="fv__in">
+    <div class="fv__copy">
+      <p class="lockup fv__fade" style="--d:.1s"><svg class="logo logo--assign" aria-label="ASSIGN"><use href="#lg-assign"/></svg><svg class="lg-ai" viewBox="0 0 62 51.38" aria-label="AI"><path fill="currentColor" d="M26.8276 11.3988L42.2502 51.3795H30.8277L21.133 26.2047L11.4066 51.3795H0L15.421 11.3988V0H26.8276V11.3988Z"/><rect fill="currentColor" x="50.4" y="11.4" width="11.4" height="39.98"/></svg></p>
+      <h1 class="fv__h"><span class="ln"><span style="--d:.25s">キャリア形成を実現する</span></span><span class="ln"><span style="--d:.4s"><span class="hang">「</span>人の価値を高めるAI活用」</span></span></h1>
+    </div>
+    <div class="fv__stage fv__fade" style="--d:.55s">
+      <div class="fvc-wrap">
+        <div class="fvc" id="fvc">
+          <div class="fvc__hd"><svg class="mk" viewBox="0 0 421 528"><use href="#mk-slash"/></svg>ASSIGN AI<span class="fvc__state"><span class="eq"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i></span>解析中</span></div>
+          <div class="fvc__tiles">
+            <button class="tile" type="button" data-go="0"><p class="tile__no"><b>01</b><span>AI駆動開発</span></p><div class="tile__viz" data-mini="code"></div><p class="tile__foot">デザインシステム整備による<br>Figma to Code</p></button>
+            <button class="tile" type="button" data-go="1"><p class="tile__no"><b>02</b><span>音声解析</span></p><div class="tile__viz" data-mini="wave"></div><p class="tile__foot">面談・説明会の<br>音声データを解析</p></button>
+            <button class="tile" type="button" data-go="2"><p class="tile__no"><b>03</b><span>求人案解析</span></p><div class="tile__viz" data-mini="match"></div><p class="tile__foot">キャリアプランを叶える<br>条件提案</p></button>
+          </div>
+          <div class="fvc__log"><b>›</b><span class="fvc__msg"></span><i class="caret"></i></div>
+        </div>
+      </div>
+    </div>
+    <p class="fv__scroll">SCROLL<i></i></p>
+  </div>
+</section>
+
+<div data-sec="crumb"></div>
+<div data-sec="concept" data-tone="light" data-variant="wires"></div>
+<div data-sec="features" data-tone="light"></div>
+<div data-sec="data" data-tone="light"></div>
+<div data-sec="outreach"></div>
+<div data-sec="news"></div>
+<div data-sec="app"></div>
+<div data-sec="footer"></div>
+
+<script src="shared/sprite.js"></script>
+<script src="js/sections.js"></script>
+<script src="js/wires.js"></script>
+<script src="js/laser.js"></script>
+<script src="js/neon.js"></script>
+<script src="js/lp.js"></script>
+<script>
+(function () {
+  const fv = document.getElementById('fv'), card = document.getElementById('fvc');
+  new Laser(fv, fv.querySelector('.fv__gl'), card, { light: true, onImpact: LP.fvCard(card) });
+
+  const sp = LP.sp();
+  const cc = document.querySelector('.concept__gl');
+  const cw = new Wires(cc, Object.assign({ host: cc.parentElement, len: 1, amp: 58, braid: 50, radius: 56,
+    bundles: [{ n: 30, rgb: [215, 12, 24], hot: [255, 44, 44], alpha: .5, side: 1, glow: .6 }, { n: 30, rgb: [36, 38, 44], hot: [18, 19, 22], alpha: .26, side: -1, phase: .6, glow: .55 }] }, sp ? { angle: -0.18, cx: .5, cy: .8 } : { angle: -0.34, cx: .7, cy: .5 }));
+  const st = document.querySelectorAll('.concept .strand');
+  cw.onFrame = (w) => { [[st[0], sp ? .62 : .55, 0, -20, -50], [st[1], sp ? .4 : .64, 1, -60, 26]].forEach(([el, f, b, ox, oy]) => {
+    const p = w.pointAt(f, b); el.style.transform = `translate(${(p.x + ox).toFixed(1)}px, ${(p.y + oy).toFixed(1)}px)`; }); };
+
+  const dc = document.querySelector('.data__gl');
+  if (dc) new Wires(dc, { host: dc.parentElement, angle: .1, cx: .5, cy: .66, amp: 40, amp2: 16, braid: 34, radius: 42, speed: .4, timeScale: .8,
+    bundles: [{ n: 22, rgb: [215, 12, 24], alpha: .16, side: 1, glow: .35 }, { n: 22, rgb: [36, 38, 44], alpha: .08, side: -1, phase: .6, glow: .3 }] });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* =========================================================
+   ASSIGN 2026 — current site parts (Nov 2026), for the
+   アサインAI layout versions. Loaded after base.css.
+   Taken from the latest frames in Figma (会社概要 3805:30024,
+   新卒採用 11/3修正 3804:28705): white header, chevron
+   breadcrumb, centred red-EN page titles, cool grey-blue
+   body field with the acrylic "A", red Shippori "01 /"
+   headings, white cards with small radii, photo footer.
+   Version files override anything here in their own <style>.
+   ========================================================= */
+
+:root {
+  --field: #E3E9EF;          /* body field (cool grey-blue) */
+  --field-grad: linear-gradient(180deg, #E8EDF2 0%, #E1E7ED 100%);
+  --pale: #ECF0F5;           /* pale panels inside white cards */
+  --line-soft: #D9DFE6;
+  --r-lg: 8px;               /* containers */
+  --r-sm: 4px;               /* cards, buttons, chips */
+  --shadow-soft: 0 2px 16px rgba(26, 35, 45, .06);
+  --hdr-h: 80px;
+}
+
+/* sharp-cornered base buttons → current rounded, flat style */
+.btn { background: var(--red); border-radius: var(--r-sm); font-size: 16px; }
+.btn::after { display: none; }
+.btn--outline { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.btn--ink { background: var(--ink); color: var(--white); }
+.btn--white { background: var(--white); color: var(--ink); }
+.btn .icon { width: 16px; height: 16px; }
+
+/* ---------- Header ---------- */
+.hdr { position: sticky; top: 0; z-index: 50; background: var(--white); box-shadow: 0 1px 0 var(--line); }
+.hdr__in { display: flex; align-items: center; gap: 40px; height: var(--hdr-h); padding: 0 48px; }
+.hdr .logo--assign { height: 28px; }
+.hdr__nav { margin-left: auto; display: flex; gap: 40px; font-size: 15px; line-height: 1; font-weight: 700; color: var(--gray-02); }
+.hdr__nav a:hover { color: var(--red); }
+.hdr__cta { display: flex; gap: 16px; }
+.hdr__cta .btn { min-width: 180px; height: 48px; padding: 0 20px; font-size: 15px; }
+
+/* ---------- Breadcrumb (chevrons) ---------- */
+.crumb { border-bottom: 1px solid var(--line); background: var(--white); }
+.crumb ol { display: flex; align-items: center; gap: 14px; width: min(100% - 48px, 1100px); margin-inline: auto; height: 42px; font-size: 13px; line-height: 1; color: var(--gray-02); }
+.crumb li { display: flex; align-items: center; gap: 14px; }
+.crumb li + li::before { content: ""; width: 6px; height: 6px; border-top: 1px solid var(--gray-03); border-right: 1px solid var(--gray-03); transform: rotate(45deg); margin-right: 4px; }
+.crumb li:last-child { color: var(--gray-03); }
+
+/* ---------- Centred page / section title: red EN + JP ---------- */
+.ttl { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.ttl__en { font: 400 24px/1.2 var(--ff-en); letter-spacing: .02em; color: var(--red); }
+.ttl__ja { font-size: 32px; line-height: 1.4; font-weight: 700; color: var(--black); letter-spacing: .04em; }
+.ttl__lead { margin-top: 8px; font-size: 15px; line-height: 2; color: var(--gray-02); }
+.ttl--sm .ttl__en { font-size: 18px; }
+.ttl--sm .ttl__ja { font-size: 28px; }
+.ttl--left { justify-items: start; text-align: left; }
+.ttl--inv .ttl__ja, .ttl--inv .ttl__lead { color: var(--white); }
+
+/* ---------- Numbered heading "01 / 見出し" (Shippori numeral) ---------- */
+.nh { display: flex; align-items: baseline; gap: 14px; }
+.nh__num { font: 400 48px/1 var(--ff-mincho); color: var(--red); letter-spacing: .01em; }
+.nh__num::after { content: " /"; font-size: 30px; margin-left: 4px; }
+.nh__ttl { font-size: 24px; line-height: 1.4; font-weight: 700; color: var(--black); }
+
+/* ---------- Body field with the acrylic "A" ---------- */
+.field { position: relative; background: var(--field-grad); overflow: hidden; }
+.field__a { position: absolute; left: -110px; top: -20px; width: 1000px; max-width: none; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 78%); mask-image: linear-gradient(90deg, #000 40%, transparent 78%); }
+.field > .container, .field > .container-wide { position: relative; }
+
+/* ---------- Cards / chips ---------- */
+.card { background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow-soft); }
+.card--sm { border-radius: var(--r-sm); }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 2px; font: 700 11px/1 var(--ff-jp); background: var(--ink); color: var(--white); }
+.chip--pale { background: var(--pale); color: var(--ink); }
+.chip--red { background: var(--red); }
+.chip--gif { font-family: var(--ff-en); letter-spacing: .1em; background: rgba(26,35,45,.72); }
+.checks { display: grid; gap: 8px; font-size: 15px; line-height: 1.6; font-weight: 700; color: var(--ink); }
+.checks li { position: relative; display: flex; align-items: flex-start; gap: 10px; }
+.checks li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--red); }
+.checks li::after { content: ""; position: absolute; left: 5px; top: 8.5px; width: 8px; height: 4px; border-left: 1.8px solid #fff; border-bottom: 1.8px solid #fff; transform: rotate(-45deg); } /* the tick, drawn in CSS so it imports to Figma */
+.ph { display: grid; place-items: center; background: #D5DCE4; color: var(--gray-02); font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .04em; border-radius: var(--r-sm); }
+.photo { overflow: hidden; background: var(--pale); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.arrowlink { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1; color: var(--ink); }
+.arrowlink .icon { width: 16px; height: 16px; color: var(--red); }
+.dummy-note { font-size: 11px; line-height: 1.4; color: var(--gray-03); }
+
+/* ---------- News card (as on 新卒採用) ---------- */
+.nw { display: grid; align-content: start; background: var(--white); border-radius: var(--r-sm); overflow: hidden; box-shadow: var(--shadow-soft); }
+.nw__img { aspect-ratio: 16 / 9; }
+.nw__body { display: grid; gap: 10px; padding: 16px 18px 20px; }
+.nw__meta { display: flex; align-items: center; gap: 10px; font: 500 13px/1 var(--ff-en); color: var(--gray-02); letter-spacing: .02em; }
+.nw__title { font-size: 15px; line-height: 1.6; font-weight: 700; color: var(--black); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pager { display: flex; align-items: center; gap: 12px; }
+.pager b { font: 500 22px/1 var(--ff-en); color: var(--ink); }
+.pager small { font: 400 14px/1 var(--ff-en); color: var(--gray-03); }
+.pager i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+.pager i .icon { width: 14px; height: 14px; }
+
+/* ---------- App strip ---------- */
+.app { background: var(--pale); }
+.app__in { display: grid; grid-template-columns: 300px 1fr auto; align-items: center; gap: 56px; padding: 56px 0; }
+.app__phones { height: 300px; position: relative; overflow: hidden; }
+.app__phones img { position: absolute; width: 380px; max-width: none; left: -40px; top: -40px; }
+.app__en { font: 500 14px/1 var(--ff-en); letter-spacing: .1em; color: var(--red); }
+.app__copy { margin-top: 14px; font-size: 28px; line-height: 1.5; font-weight: 700; color: var(--black); }
+.app__txt { margin-top: 16px; font-size: 14px; line-height: 1.9; color: var(--gray-02); }
+.app__dl { display: grid; grid-template-columns: auto auto; gap: 24px; align-items: center; padding-left: 40px; border-left: 1px solid var(--line-soft); }
+.qr { width: 120px; height: 120px; padding: 6px; background: var(--white); border-radius: var(--r-sm); }
+.qr img { width: 100%; height: 100%; }
+.stores { display: grid; gap: 10px; }
+.store { display: inline-flex; align-items: center; gap: 8px; width: 150px; height: 42px; padding: 0 14px; border-radius: 6px; background: var(--black); color: var(--white); font-family: var(--ff-en); line-height: 1; }
+.store .icon { width: 20px; height: 20px; }
+.store small { display: block; font-size: 8px; opacity: .85; }
+.store b { display: block; font-size: 14px; font-weight: 500; }
+.weblink { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; line-height: 1; }
+.weblink::after { content: ""; width: 32px; height: 1px; background: currentColor; }
+
+/* ---------- Footer (photo footer as in the latest frames) ---------- */
+.ftr { position: relative; background: #F3F5F8; overflow: hidden; }
+.ftr__bg { position: absolute; right: 0; bottom: 0; z-index: 0; height: 100%; width: auto; max-width: none; } /* an <img>, not a CSS background, so it survives the Figma import */
+.ftr::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #F5F7FA 40%, rgba(245,247,250,.55) 70%, rgba(245,247,250,0)); }
+.ftr__in, .ftr__bar, .ftr__copy { z-index: 2; }
+.ftr__in { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; width: min(100% - 48px, 1100px); margin-inline: auto; padding: 88px 0 72px; }
+.fgrp + .fgrp { margin-top: 40px; }
+.fgrp__h { padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); font-size: 18px; line-height: 1.4; font-weight: 700; color: var(--black); position: relative; }
+.fgrp__h::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 44px; height: 2px; background: var(--red); }
+.fgrp__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.fgrp__list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; line-height: 1.4; color: var(--ink); }
+.fgrp__list li small { display: block; font-size: 10px; color: var(--gray-03); }
+.fgrp__list li::after { content: "→"; color: var(--red); font-size: 14px; }
+.ftr__bar { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(205,213,222,.9)); }
+.ftr__bar-in { display: flex; align-items: center; gap: 32px; width: min(100% - 48px, 1100px); margin-inline: auto; height: 68px; font-size: 13px; font-weight: 700; color: var(--gray-02); }
+.ftr__bar .logo--assign { height: 22px; }
+.ftr__bar nav { display: flex; gap: 32px; padding-left: 32px; border-left: 1px solid var(--gray-04); }
+.ftr__sns { margin-left: auto; display: flex; gap: 28px; align-items: center; }
+.ftr__sns span { display: grid; place-items: center; width: 22px; height: 22px; font: 800 13px/1 var(--ff-en); color: var(--white); border-radius: 50%; }
+.ftr__copy { position: relative; background: var(--navy); color: rgba(255,255,255,.8); text-align: center; font: 400 12px/40px var(--ff-en); letter-spacing: .04em; }
+
+/* ---------- Narrow screens (basic) ---------- */
+@media (max-width: 1100px) {
+  .hdr__nav { display: none; }
+  .hdr__in { padding: 0 20px; }
+  .app__in { grid-template-columns: 1fr; }
+  .app__dl { padding-left: 0; border-left: 0; }
+  .ftr__in { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — W1 Ribbon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/site.css">
+<link rel="stylesheet" href="css/lp.css">
+<link rel="stylesheet" href="css/wv.css">
+<link rel="stylesheet" href="css/fvtext.css">
+</head>
+<body>
+<div data-sec="header"></div>
+
+<section class="fv fvw fvw--center t-dark" id="fv">
+  <canvas class="fv__gl"></canvas>
+  <div class="fvw__scrim" style="--sy:30%;"></div>
+  <div class="fvw__copy">
+    <p class="lockup fv__fade" style="--d:.1s"><svg class="logo logo--assign" aria-label="ASSIGN"><use href="#lg-assign"/></svg><svg class="lg-ai" viewBox="0 0 62 51.38" aria-label="AI"><path fill="currentColor" d="M26.8276 11.3988L42.2502 51.3795H30.8277L21.133 26.2047L11.4066 51.3795H0L15.421 11.3988V0H26.8276V11.3988Z"/><rect fill="currentColor" x="50.4" y="11.4" width="11.4" height="39.98"/></svg></p>
+    <h1 class="fv__h" data-fx="vapor"><span class="ln"><span style="--d:.25s">キャリア形成を実現する</span></span><span class="ln"><span style="--d:.4s"><span class="hang">「</span>人の価値を高めるAI活用」</span></span></h1>
+  </div>
+  <p class="fv__scroll">SCROLL<i></i></p>
+</section>
+
+<div data-sec="crumb"></div>
+<div data-sec="concept" data-tone="light" data-variant="merge"></div>
+<div data-sec="features2" data-tone="light"></div>
+<div data-sec="data" data-tone="light"></div>
+<div data-sec="outreach"></div>
+<div data-sec="news"></div>
+<div data-sec="app"></div>
+<div data-sec="footer"></div>
+
+<script src="shared/sprite.js"></script>
+<script>window.WV = { acc: 'blue', mode: 'dark' }; window.LP_VSW = [['v3-w1-ribbon.html','W1 Ribbon'],['v3-w2-horizon.html','W2 Horizon'],['v3-w3-stream.html','W3 Stream'],['v3-w4-bands.html','W4 Bands'],['v3-w5-steer.html','W5 Steer'],['v3-w6-scroll.html','W6 Scroll'],['v3-w7-bloom.html','W7 Bloom'],['v3-w8-glass.html','W8 Glass'],['v3-w9-assemble.html','W9 Assemble'],['v3-w10-vortex.html','W10 Vortex'],['index.html','Index']];</script>
+<script src="js/sections.js"></script>
+<script src="js/striped-waves.js"></script>
+<script src="js/wv.js"></script>
+<script src="js/lp.js"></script>
+<script src="js/feat2.js"></script>
+<script src="js/fvtext.js"></script>
+<script>
+(function () {
+  const sp = LP.sp();
+  const fv = document.getElementById('fv'), cv = fv.querySelector('.fv__gl');
+  LP.addWaves(cv, Object.assign({ preset: 2, angle: 38, params: { posX: 0.12 } }, sp ? { angle: 60, distance: 70, params: { posX: 0, posY: -0.05 } } : {}), 'fv');
+  const dc = document.querySelector('.data__gl');
+  if (dc) LP.addWaves(dc, { preset: 4, density: 60, lineWidth: 60, angle: -8, glowOnHover: false, params: { posY: -0.2, falloff: 0.8 } }, 'section');
+})();
+</script>
+</body>
+</html>

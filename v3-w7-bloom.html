@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — W7 Bloom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/site.css">
+<link rel="stylesheet" href="css/lp.css">
+<link rel="stylesheet" href="css/wv.css">
+<link rel="stylesheet" href="css/orb.css">
+<link rel="stylesheet" href="css/w7.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div data-sec="header"></div>
+
+<section class="fv fvw fvw--orb fvw--center fvw--below t-dark" id="fv">
+  <div class="fv__orb" id="orb"></div>
+  <div class="fvw__scrim" style="--sy:62%;--sw:44%;--sh:22%;"></div>
+  <div class="fvw__copy">
+    <p class="lockup" style="--d:.1s"><svg class="logo logo--assign" aria-label="ASSIGN"><use href="#lg-assign"/></svg><svg class="lg-ai" viewBox="0 0 62 51.38" aria-label="AI"><path fill="currentColor" d="M26.8276 11.3988L42.2502 51.3795H30.8277L21.133 26.2047L11.4066 51.3795H0L15.421 11.3988V0H26.8276V11.3988Z"/><rect fill="currentColor" x="50.4" y="11.4" width="11.4" height="39.98"/></svg></p>
+    <h1 class="fv__h" style="--d:.12s"><span class="ln"><span>キャリア形成を実現する</span></span><span class="ln"><span><span class="hang">「</span>人の価値を高めるAI活用」</span></span></h1>
+  </div>
+  <p class="fvw__hint"><i></i>ドラッグで回転・クリックで脈動</p>
+  <p class="fv__scroll">SCROLL<i></i></p>
+</section>
+
+<div data-sec="crumb"></div>
+<section class="w7c t-dark" id="concept" data-themable>
+  <div class="w7c__in">
+    <span class="pill" data-rv>Service Concept</span>
+    <div class="w7orbit" data-rv style="--d:.08s">
+      <svg class="w7orbit__ring" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="600" cy="210" rx="560" ry="170"/><ellipse class="b" cx="600" cy="210" rx="596" ry="196"/></svg>
+      <div class="w7orbit__halo" aria-hidden="true"></div>
+      <h2 class="w7c__h"><span class="dim">技術は、</span>人の価値を<br>高めるために。</h2>
+      <span class="w7chip" data-a="0"><i></i>人<small>PEOPLE</small></span>
+      <span class="w7chip" data-a="1"><i></i>技術<small>TECHNOLOGY</small></span>
+      <span class="w7chip w7chip--v" data-a="2"><i></i>価値の向上<small>VALUE</small></span>
+    </div>
+    <div class="w7c__body" data-rv style="--d:.16s">
+      <p>アサインは、「人」と「技術」の力でキャリアをサポートしています。<br>技術活用は、その方向性が重要です。</p>
+      <p>省力化やコストカットではなく、<br>＊＊価値の向上を目的に、<br>業界最先端のテクノロジー活用をご紹介します。</p>
+    </div>
+    <div class="w7c__cta" data-rv style="--d:.24s">
+      <a class="lbtn lbtn--red" href="#">ASSIGNに会員登録<svg class="icon"><use href="#ic-arrow"/></svg></a>
+      <a class="lbtn lbtn--line" href="#">エンジニア採用ページ<svg class="icon"><use href="#ic-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="w7f t-dark" id="features" data-themable>
+  <div class="w7f__in">
+    <header class="sh sh--c w7f__head">
+      <span class="pill" data-rv>Service Feature</span>
+      <h2 class="sh__h" data-rv style="--d:.08s"><span>サービス特長</span><span class="dim">人の価値を高める、3つのAI活用。</span></h2>
+    </header>
+    <div class="w7f__grid">
+      <div class="w7sel" data-rv>
+        <div class="w7sel__orbit">
+          <svg class="w7sel__ring" viewBox="0 0 440 440" aria-hidden="true"><circle cx="220" cy="220" r="156"/><circle class="in" cx="220" cy="220" r="98"/></svg>
+          <div class="w7sel__core" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="w7sel__nodes" role="tablist" aria-label="サービス特長">
+            <button type="button" class="w7node" role="tab" data-i="0" aria-selected="true"><svg class="w7node__prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1"/></svg><b>01</b><span>AI駆動開発</span><small>Figma to Code</small></button>
+            <button type="button" class="w7node" role="tab" data-i="1" aria-selected="false"><svg class="w7node__prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1"/></svg><b>02</b><span>音声解析</span><small>面談・説明会の音声データ</small></button>
+            <button type="button" class="w7node" role="tab" data-i="2" aria-selected="false"><svg class="w7node__prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1"/></svg><b>03</b><span>求人案解析</span><small>キャリアプランを叶える条件提案</small></button>
+          </div>
+        </div>
+        <p class="w7sel__hint"><i></i>クリック・← → キーで切り替え</p>
+      </div>
+      <div class="w7panel">
+        <article class="w7pane is-on" id="f1" data-feature role="tabpanel" aria-label="AI駆動開発">
+          <div class="w7pane__vis"><div class="stage-wrap" style="--sw:640;--sh:360"><div class="stage" data-w7v="board"></div></div></div>
+          <div class="w7pane__txt">
+            <p class="w7pane__eb"><b>01</b><span>SERVICE FEATURE 01</span><em>AI駆動開発</em></p>
+            <h3 class="w7pane__ttl">年間70回以上のアップデートを<br>実現するAI駆動開発</h3>
+            <div class="w7pane__more"><p class="w7pane__body">アサインでは就活時から転職、その先の活躍支援まで一貫するために基幹システムは全て内製化。求職者起点の両面エージェントの実現している高速開発プロセス。</p><ul class="w7checks"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul></div>
+          </div>
+        </article>
+        <article class="w7pane" id="f2" data-feature role="tabpanel" aria-label="音声解析">
+          <div class="w7pane__vis"><div class="stage-wrap" style="--sw:640;--sh:360"><div class="stage" data-w7v="notes"></div></div></div>
+          <div class="w7pane__txt">
+            <p class="w7pane__eb"><b>02</b><span>SERVICE FEATURE 02</span><em>音声解析</em></p>
+            <h3 class="w7pane__ttl">面談の“声”から、<br>一人ひとりの要望を読み解く音声解析</h3>
+            <div class="w7pane__more"><p class="w7pane__body">面談や説明会音声データを解析し、一人ひとりの要望に最適な支援を。</p><ul class="w7checks"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul></div>
+          </div>
+        </article>
+        <article class="w7pane" id="f3" data-feature role="tabpanel" aria-label="求人案解析">
+          <div class="w7pane__vis"><div class="stage-wrap" style="--sw:640;--sh:360"><div class="stage" data-w7v="chat"></div></div></div>
+          <div class="w7pane__txt">
+            <p class="w7pane__eb"><b>03</b><span>SERVICE FEATURE 03</span><em>求人案解析</em></p>
+            <h3 class="w7pane__ttl">キャリアプランを叶える<br>条件提案を実現する求人案解析</h3>
+            <div class="w7pane__more"><p class="w7pane__body">＊件以上の案件から、提案するために＊＊はデータを＊＊＊＊解析</p><ul class="w7checks"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="w7d t-dark" id="data" data-themable>
+  <div class="w7d__in">
+    <header class="sh sh--c">
+      <span class="pill" data-rv>Our Data</span>
+      <h2 class="sh__h" data-rv style="--d:.08s"><span>AI活用による顧客価値向上を</span><span class="dim">支える独自のデータ</span></h2>
+    </header>
+    <div class="w7caps">
+      <div class="w7cap" style="--d:0s">
+        <div class="w7cap__bl" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="w7cap__num"><b data-count="100">100</b><span>万人</span></p>
+        <p class="w7cap__lbl"><small>01</small>キャリア登録者数</p>
+      </div>
+      <div class="w7cap" style="--d:0.18s">
+        <div class="w7cap__bl" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="w7cap__num"><b data-count="4000">4000</b><em>+</em></p>
+        <p class="w7cap__lbl"><small>02</small>1ヶ月の伴走連絡数</p>
+      </div>
+      <div class="w7cap" style="--d:0.36s">
+        <div class="w7cap__bl" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="w7cap__num"><b data-count="10000">10000</b><em>+</em></p>
+        <p class="w7cap__lbl"><small>03</small>1ヶ月のキャリア診断数</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div data-sec="outreach"></div>
+<div data-sec="news"></div>
+<div data-sec="app"></div>
+<div data-sec="footer"></div>
+
+<script src="shared/sprite.js"></script>
+<script>window.WV = { acc: 'aurora', mode: 'dark', noFrame: true }; window.LP_VSW = [['v3-w1-ribbon.html','W1 Ribbon'],['v3-w2-horizon.html','W2 Horizon'],['v3-w3-stream.html','W3 Stream'],['v3-w4-bands.html','W4 Bands'],['v3-w5-steer.html','W5 Steer'],['v3-w6-scroll.html','W6 Scroll'],['v3-w7-bloom.html','W7 Bloom'],['v3-w8-glass.html','W8 Glass'],['v3-w9-assemble.html','W9 Assemble'],['v3-w10-vortex.html','W10 Vortex'],['index.html','Index']];</script>
+<script src="js/sections.js"></script>
+<script src="js/striped-waves.js"></script>
+<script src="js/wv.js"></script>
+<script src="js/lp.js"></script>
+<script src="js/feat2.js"></script>
+<script src="js/w7.js"></script>
+<script>
+(function () {
+  const dc = document.querySelector('.data__gl');
+  if (dc) LP.addWaves(dc, { preset: 4, density: 60, lineWidth: 60, angle: -8, glowOnHover: false, params: { posY: -0.2, falloff: 0.8 } }, 'section');
+})();
+</script>
+<script type="module">
+import { mountOrb } from './js/orb-fv.js';
+const fv = document.getElementById('fv');
+let tm = 0;
+mountOrb({ host: document.getElementById('orb'), fv, opts: {"mode": "bloom", "x": 0, "y": 0.3, "size": 0.6, "spY": 0.28},
+  onMake: (api, formed) => { clearTimeout(tm); if (formed || LP.reduced) fv.classList.add('is-formed'); else tm = setTimeout(() => fv.classList.add('is-formed'), 1400); } });
+</script>
+</body>
+</html>

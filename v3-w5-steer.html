@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アサインAI LP — W5 Steer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/site.css">
+<link rel="stylesheet" href="css/lp.css">
+<link rel="stylesheet" href="css/wv.css">
+<link rel="stylesheet" href="css/fvtext.css">
+<link rel="stylesheet" href="css/w5.css">
+</head>
+<body>
+<div data-sec="header"></div>
+
+<section class="fv fvw fvw--center t-dark" id="fv">
+  <canvas class="fv__gl"></canvas>
+  <div class="fvw__scrim" style="--sy:30%;"></div>
+  <div class="fvw__copy">
+    <p class="lockup fv__fade" style="--d:.1s"><svg class="logo logo--assign" aria-label="ASSIGN"><use href="#lg-assign"/></svg><svg class="lg-ai" viewBox="0 0 62 51.38" aria-label="AI"><path fill="currentColor" d="M26.8276 11.3988L42.2502 51.3795H30.8277L21.133 26.2047L11.4066 51.3795H0L15.421 11.3988V0H26.8276V11.3988Z"/><rect fill="currentColor" x="50.4" y="11.4" width="11.4" height="39.98"/></svg></p>
+    <h1 class="fv__h" data-fx="steer"><span class="ln"><span style="--d:.25s">キャリア形成を実現する</span></span><span class="ln"><span style="--d:.4s"><span class="hang">「</span>人の価値を高めるAI活用」</span></span></h1>
+  </div>
+  <p class="fv__scroll">SCROLL<i></i></p>
+  <p class="fvw__hint fv__fade" style="--d:1.1s"><i></i>カーソルで波を操る・クリックで加速</p>
+</section>
+
+<div data-sec="crumb"></div>
+<!-- W5 concept: 人 ↔ 技術 balance instrument -->
+<section class="w5c t-light" data-themable id="concept">
+  <div class="frame frame--open">
+    <div class="w5c__in">
+      <div class="w5c__txt">
+        <span class="pill" data-rv>Service Concept</span>
+        <h2 class="w5c__h" data-rv style="--d:.08s"><span class="dim">技術は、</span>人の価値を<br>高めるために。</h2>
+        <div class="w5c__body" data-rv style="--d:.16s">
+          <p>アサインは、「人」と「技術」の力でキャリアをサポートしています。<br>技術活用は、その方向性が重要です。</p>
+          <p>省力化やコストカットではなく、<br>＊＊価値の向上を目的に、<br>業界最先端のテクノロジー活用をご紹介します。</p>
+        </div>
+        <div class="w5c__cta" data-rv style="--d:.24s">
+          <a class="lbtn lbtn--red" href="#">ASSIGNに会員登録<svg class="icon"><use href="#ic-arrow"/></svg></a>
+          <a class="lbtn lbtn--line" href="#">エンジニア採用ページ<svg class="icon"><use href="#ic-arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="bal" data-rv style="--d:.18s">
+        <div class="bal__hd"><span class="w5lbl"><b>BALANCE</b><em>人 × 技術</em></span><span class="bal__hint"><i></i>ドラッグして調整</span></div>
+        <div class="bal__chart">
+          <svg class="bal__svg" viewBox="0 0 460 230" aria-hidden="true">
+            <defs>
+              <linearGradient id="w5balFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.26"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></linearGradient>
+              <clipPath id="w5balClip"><rect class="bal__clip" x="0" y="0" width="230" height="230"/></clipPath>
+            </defs>
+            <g class="bal__grid"></g>
+            <path class="bal__p"/><path class="bal__t"/>
+            <path class="bal__area" clip-path="url(#w5balClip)"/>
+            <path class="bal__curve"/>
+            <line class="bal__cur" x1="230" y1="18" x2="230" y2="206"/>
+            <rect class="bal__mk" x="225" y="20" width="10" height="22" rx="5"/>
+          </svg>
+          <span class="bal__peak"><b>価値の向上</b><small>VALUE</small></span>
+          <span class="bal__end bal__end--p">人のみ</span><span class="bal__end bal__end--t">技術のみ</span>
+        </div>
+        <div class="bal__slider">
+          <span class="bal__lab bal__lab--p"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.6"/><path d="M3 14c.6-2.9 2.6-4.4 5-4.4s4.4 1.5 5 4.4"/></svg><b>人</b><small>PEOPLE</small></span>
+          <div class="bal__track" role="slider" tabindex="0" aria-label="人と技術のバランス" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <i class="bal__fp"></i><i class="bal__ft"></i>
+            <span class="bal__knob"><i></i><i></i><i></i></span>
+          </div>
+          <span class="bal__lab bal__lab--t"><b>技術</b><small>TECHNOLOGY</small><svg viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6H4M1.5 10H4M12 6h2.5M12 10h2.5"/></svg></span>
+        </div>
+        <div class="bal__read">
+          <div class="bal__r"><span>人</span><i><b class="r-p"></b></i></div>
+          <div class="bal__r"><span>技術</span><i><b class="r-t"></b></i></div>
+          <div class="bal__r bal__r--v"><span>価値</span><i><b class="r-v"></b></i><em class="bal__state">価値の向上</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- W5 features: horizontal expanding accordion -->
+<section class="w5f t-light" data-themable id="features">
+  <div class="frame frame--open">
+    <div class="w5f__in">
+      <header class="w5f__head">
+        <div class="sh">
+          <span class="pill" data-rv>Service Feature</span>
+          <h2 class="sh__h" data-rv style="--d:.08s"><span>サービス特長</span><span class="dim">人の価値を高める、3つのAI活用。</span></h2>
+        </div>
+        <div class="w5f__nav" data-rv style="--d:.16s">
+          <button class="w5f__arw w5f__arw--prev" type="button" aria-label="前へ"><svg><use href="#ic-chev"/></svg></button>
+          <span class="w5f__count"><b>01</b><small>/ 03</small></span>
+          <button class="w5f__arw" type="button" aria-label="次へ"><svg><use href="#ic-chev"/></svg></button>
+        </div>
+      </header>
+      <div class="w5acc" data-rv style="--d:.1s">
+        <article class="w5p is-on" data-feature data-i="0" id="f1">
+          <button class="w5p__strip" type="button" aria-label="01 AI駆動開発を開く">
+            <b class="w5p__no">01</b><span class="w5p__vt">AI駆動開発</span><small class="w5p__en">AI-DRIVEN DEVELOPMENT</small><i class="w5p__plus"><svg><use href="#ic-plus"/></svg></i>
+          </button>
+          <div class="w5p__body">
+            <div class="w5p__txt">
+              <p class="w5p__kick"><b>01</b><span>SERVICE FEATURE 01</span></p>
+              <p class="w5p__cat">AI駆動開発</p>
+              <h3 class="w5p__ttl">年間70回以上のアップデートを<br>実現するAI駆動開発</h3>
+              <p class="w5p__desc">アサインでは就活時から転職、その先の活躍支援まで一貫するために基幹システムは全て内製化。求職者起点の両面エージェントの実現している高速開発プロセス。</p>
+              <ul class="w5checks"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul>
+            </div>
+            <div class="w5p__vis"><div class="stage-wrap" style="--sw:460;--sh:440"><div class="stage">
+            <div class="w5ph" data-w5demo="ph">
+              <div class="w5ph__ds">
+                <p class="w5lbl"><b>DESIGN SYSTEM</b></p>
+                <div class="w5ph__cmp" data-i="0"><span class="w5ph__pv w5ph__pv--card"><i></i><i></i><i></i></span><span class="w5ph__nm"><b>Card / Job</b><small>求人カード</small></span><em class="w5ph__st"></em></div>
+                <div class="w5ph__cmp" data-i="1"><span class="w5ph__pv w5ph__pv--chip"><i></i><i></i></span><span class="w5ph__nm"><b>Chip</b><small>タグ</small></span><em class="w5ph__st"></em></div>
+                <div class="w5ph__cmp" data-i="2"><span class="w5ph__pv w5ph__pv--btn"></span><span class="w5ph__nm"><b>Button / Primary</b><small>応募ボタン</small></span><em class="w5ph__st"></em></div>
+                <p class="w5ph__flow"><span>Figma</span><svg viewBox="0 0 12 8"><path d="M1 4h9M7 1l3 3-3 3"/></svg><span>Code</span><svg viewBox="0 0 12 8"><path d="M1 4h9M7 1l3 3-3 3"/></svg><span>App</span></p>
+              </div>
+              <svg class="w5ph__links" viewBox="0 0 460 440" aria-hidden="true">
+                <path data-i="0" pathLength="1" d="M196 104 C214 104, 222 152, 244 152"/>
+                <path data-i="1" pathLength="1" d="M196 174 C216 174, 222 204, 252 204"/>
+                <path data-i="2" pathLength="1" d="M196 244 C216 244, 224 232, 252 232"/>
+              </svg>
+              <div class="w5ph__dev">
+                <div class="w5ph__scr">
+                  <div class="w5ph__sb"><span>9:41</span><i class="w5ph__isl"></i><span class="w5ph__bat"><i></i></span></div>
+                  <div class="w5ph__hd"><svg class="w5ph__logo" viewBox="0 0 193 48"><use href="#lg-assign"/></svg><span class="w5ph__ver">v70</span>
+                    <button class="w5ph__upd" type="button" aria-label="更新"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v3h-3"/></svg>更新</button></div>
+                  <div class="w5ph__srch"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>職種・キーワードで検索</div>
+                  <p class="w5ph__sec">おすすめ求人</p>
+                  <div class="w5ph__slot w5ph__card" data-i="0">
+                    <div class="w5ph__jt"><i></i><div><b>株式会社〇〇</b><small>事業企画｜東京</small></div><span class="w5ph__new">新着</span></div>
+                    <div class="w5ph__slot w5ph__chips" data-i="1"><span>リモート可</span><span>正社員</span></div>
+                    <div class="w5ph__slot w5ph__btnrow" data-i="2"><span class="w5ph__apply">応募する</span></div>
+                  </div>
+                  <div class="w5ph__ghost"><i></i><i></i><i></i></div>
+                  <div class="w5ph__sheet">
+                    <i class="w5ph__grab"></i>
+                    <p class="w5ph__sh"><b>リリースノート</b><em>v71</em></p>
+                    <div class="w5ph__note"><span class="w5ph__ok"></span>Figma to Code</div>
+                    <div class="w5ph__note"><span class="w5ph__ok"></span>テスト自動生成</div>
+                    <div class="w5ph__note"><span class="w5ph__ok"></span>リリース<small>年間70回以上</small></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div></div></div>
+          </div>
+          <i class="w5p__prog"></i>
+        </article>
+        <article class="w5p" data-feature data-i="1" id="f2">
+          <button class="w5p__strip" type="button" aria-label="02 音声解析を開く">
+            <b class="w5p__no">02</b><span class="w5p__vt">音声解析</span><small class="w5p__en">VOICE ANALYSIS</small><i class="w5p__plus"><svg><use href="#ic-plus"/></svg></i>
+          </button>
+          <div class="w5p__body">
+            <div class="w5p__txt">
+              <p class="w5p__kick"><b>02</b><span>SERVICE FEATURE 02</span></p>
+              <p class="w5p__cat">音声解析</p>
+              <h3 class="w5p__ttl">面談の“声”から、<br>一人ひとりの要望を読み解く音声解析</h3>
+              <p class="w5p__desc">面談や説明会音声データを解析し、一人ひとりの要望に最適な支援を。</p>
+              <ul class="w5checks"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul>
+            </div>
+            <div class="w5p__vis"><div class="stage-wrap" style="--sw:460;--sh:440"><div class="stage">
+            <div class="w5lc" data-w5demo="lc">
+              <div class="w5lc__bar"><span class="w5lc__live"><i></i>LIVE</span><b>キャリア面談</b><em class="w5lc__time">00:00</em></div>
+              <div class="w5lc__tiles">
+                <div class="w5lc__tile" data-who="a"><span class="w5lc__av">エ</span><span class="w5lc__nm">エージェント</span><span class="w5lc__lv"><i></i><i></i><i></i><i></i></span></div>
+                <div class="w5lc__tile" data-who="c"><span class="w5lc__av">求</span><span class="w5lc__nm">求職者</span><span class="w5lc__lv"><i></i><i></i><i></i><i></i></span></div>
+              </div>
+              <div class="w5lc__cap">
+                <p class="w5lc__ln" data-who="a"><b>エージェント</b><span></span></p>
+                <p class="w5lc__ln" data-who="c"><b>求職者</b><span></span></p>
+                <p class="w5lc__ln" data-who="c"><b>求職者</b><span></span></p>
+                <p class="w5lc__ln" data-who="c"><b>求職者</b><span></span></p>
+              </div>
+              <div class="w5lc__ctl">
+                <button class="w5lc__btn w5lc__mute" type="button" aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"/><path class="x" d="M2 2l12 12"/></svg><span>ミュート</span></button>
+                <button class="w5lc__btn w5lc__cc is-on" type="button" aria-pressed="true"><svg viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M7 6.6a1.8 1.8 0 1 0 0 2.8M11.6 6.6a1.8 1.8 0 1 0 0 2.8"/></svg><span>字幕</span></button>
+              </div>
+              <div class="w5lc__ai">
+                <p class="w5lc__aih"><span class="w5lbl"><b>AI</b><em>要望メモ</em></span><i class="w5lc__spin"></i></p>
+                <div class="w5lc__need" data-k="0"><b>年収アップ</b><span>確度</span><i><em style="--c:.88"></em></i></div>
+                <div class="w5lc__need" data-k="1"><b>リモート可</b><span>確度</span><i><em style="--c:.8"></em></i></div>
+                <div class="w5lc__need" data-k="2"><b>マネジメント志向</b><span>確度</span><i><em style="--c:.72"></em></i></div>
+                <p class="w5lc__aif">支援方針に反映</p>
+              </div>
+            </div>
+            </div></div></div>
+          </div>
+          <i class="w5p__prog"></i>
+        </article>
+        <article class="w5p" data-feature data-i="2" id="f3">
+          <button class="w5p__strip" type="button" aria-label="03 求人案解析を開く">
+            <b class="w5p__no">03</b><span class="w5p__vt">求人案解析</span><small class="w5p__en">JOB ANALYSIS</small><i class="w5p__plus"><svg><use href="#ic-plus"/></svg></i>
+          </button>
+          <div class="w5p__body">
+            <div class="w5p__txt">
+              <p class="w5p__kick"><b>03</b><span>SERVICE FEATURE 03</span></p>
+              <p class="w5p__cat">求人案解析</p>
+              <h3 class="w5p__ttl">キャリアプランを叶える<br>条件提案を実現する求人案解析</h3>
+              <p class="w5p__desc">＊件以上の案件から、提案するために＊＊はデータを＊＊＊＊解析</p>
+              <ul class="w5checks"><li>デザインシステム整備によるFigma to Code</li><li>rules.整備によるテストケースまでの自動生成</li></ul>
+            </div>
+            <div class="w5p__vis"><div class="stage-wrap" style="--sw:460;--sh:440"><div class="stage">
+            <div class="w5sw" data-w5demo="sw">
+              <p class="w5sw__q"><span class="w5lbl"><b>AI SORTING</b></span><em>事業企画 × リモート × 年収アップ</em></p>
+              <div class="w5sw__pile w5sw__pile--keep"><span>保留</span><b>0</b></div>
+              <div class="w5sw__pile w5sw__pile--prop"><span>提案</span><b>0</b></div>
+              <div class="w5sw__deck">
+                <div class="w5sw__card" data-fit=".64" data-role="マーケティング">
+                  <div class="w5sw__top"><i class="w5sw__lg"></i><div><b>株式会社〇〇</b><small>マーケティング</small></div><span class="w5sw__badge">提案</span></div>
+                  <p class="w5sw__k"><span>適合度</span></p>
+                  <i class="w5sw__bar"><b></b></i>
+                  <div class="w5sw__flags"><span class="flag flag--good">魅力 成長</span><span class="flag flag--warn">懸念 年収</span></div>
+                  <span class="w5sw__stamp w5sw__stamp--prop">提案</span><span class="w5sw__stamp w5sw__stamp--keep">保留</span>
+                </div>
+                <div class="w5sw__card" data-fit=".78" data-role="プロダクト">
+                  <div class="w5sw__top"><i class="w5sw__lg"></i><div><b>株式会社〇〇</b><small>プロダクト</small></div><span class="w5sw__badge">提案</span></div>
+                  <p class="w5sw__k"><span>適合度</span></p>
+                  <i class="w5sw__bar"><b></b></i>
+                  <div class="w5sw__flags"><span class="flag flag--good">魅力 成長・業界</span><span class="flag flag--warn">懸念 働き方</span></div>
+                  <span class="w5sw__stamp w5sw__stamp--prop">提案</span><span class="w5sw__stamp w5sw__stamp--keep">保留</span>
+                </div>
+                <div class="w5sw__card" data-fit=".48" data-role="営業企画">
+                  <div class="w5sw__top"><i class="w5sw__lg"></i><div><b>株式会社〇〇</b><small>営業企画</small></div><span class="w5sw__badge">提案</span></div>
+                  <p class="w5sw__k"><span>適合度</span></p>
+                  <i class="w5sw__bar"><b></b></i>
+                  <div class="w5sw__flags"><span class="flag flag--good">魅力 業界</span><span class="flag flag--warn">懸念 年収</span><span class="flag flag--warn">懸念 働き方</span></div>
+                  <span class="w5sw__stamp w5sw__stamp--prop">提案</span><span class="w5sw__stamp w5sw__stamp--keep">保留</span>
+                </div>
+                <div class="w5sw__card" data-fit=".92" data-role="事業企画">
+                  <div class="w5sw__top"><i class="w5sw__lg"></i><div><b>株式会社〇〇</b><small>事業企画</small></div><span class="w5sw__badge">提案</span></div>
+                  <p class="w5sw__k"><span>適合度</span></p>
+                  <i class="w5sw__bar"><b></b></i>
+                  <div class="w5sw__flags"><span class="flag flag--good">魅力 年収・リモート</span><span class="flag flag--warn">懸念 勤務地</span></div>
+                  <span class="w5sw__stamp w5sw__stamp--prop">提案</span><span class="w5sw__stamp w5sw__stamp--keep">保留</span>
+                </div>
+              </div>
+              <div class="w5sw__btns">
+                <button class="w5sw__b" type="button" data-dir="keep"><svg viewBox="0 0 12 8"><path d="M11 4H2M5 1 2 4l3 3"/></svg>保留</button>
+                <span class="w5sw__hint">カードをドラッグして仕分け</span>
+                <button class="w5sw__b w5sw__b--prop" type="button" data-dir="prop">提案<svg viewBox="0 0 12 8"><path d="M1 4h9M7 1l3 3-3 3"/></svg></button>
+              </div>
+            </div>
+            </div></div></div>
+          </div>
+          <i class="w5p__prog"></i>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- W5 data: interactive radial gauges -->
+<section class="w5d t-light" data-themable id="data">
+  <div class="frame frame--open">
+    <div class="w5d__in">
+      <header class="sh sh--c">
+        <span class="pill" data-rv>Our Data</span>
+        <h2 class="sh__h" data-rv style="--d:.08s"><span>AI活用による顧客価値向上を</span><span class="dim">支える独自のデータ</span></h2>
+      </header>
+      <div class="w5g">
+        <div class="gauge" data-rv style="--d:0.00s" tabindex="0">
+          <div class="gauge__dial">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <g class="gauge__ticks"></g>
+              <path class="gauge__track" pathLength="1" d="M52.1 187.9 A96 96 0 1 1 187.9 187.9"/>
+              <path class="gauge__val" pathLength="1" d="M52.1 187.9 A96 96 0 1 1 187.9 187.9"/>
+              <circle class="gauge__ring" cx="120" cy="120" r="74"/>
+              <circle class="gauge__spin" cx="120" cy="120" r="74" pathLength="100"/>
+            </svg>
+            <p class="gauge__num"><b data-w5n="100">100</b><span>万人</span></p>
+          </div>
+          <p class="gauge__lbl"><small>01</small><span>キャリア登録者数</span></p>
+        </div>
+        <div class="gauge" data-rv style="--d:0.12s" tabindex="0">
+          <div class="gauge__dial">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <g class="gauge__ticks"></g>
+              <path class="gauge__track" pathLength="1" d="M52.1 187.9 A96 96 0 1 1 187.9 187.9"/>
+              <path class="gauge__val" pathLength="1" d="M52.1 187.9 A96 96 0 1 1 187.9 187.9"/>
+              <circle class="gauge__ring" cx="120" cy="120" r="74"/>
+              <circle class="gauge__spin" cx="120" cy="120" r="74" pathLength="100"/>
+            </svg>
+            <p class="gauge__num"><b data-w5n="4000">4000</b><em>+</em></p>
+          </div>
+          <p class="gauge__lbl"><small>02</small><span>1ヶ月の伴走連絡数</span></p>
+        </div>
+        <div class="gauge" data-rv style="--d:0.24s" tabindex="0">
+          <div class="gauge__dial">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <g class="gauge__ticks"></g>
+              <path class="gauge__track" pathLength="1" d="M52.1 187.9 A96 96 0 1 1 187.9 187.9"/>
+              <path class="gauge__val" pathLength="1" d="M52.1 187.9 A96 96 0 1 1 187.9 187.9"/>
+              <circle class="gauge__ring" cx="120" cy="120" r="74"/>
+              <circle class="gauge__spin" cx="120" cy="120" r="74" pathLength="100"/>
+            </svg>
+            <p class="gauge__num"><b data-w5n="10000">10000</b><em>+</em></p>
+          </div>
+          <p class="gauge__lbl"><small>03</small><span>1ヶ月のキャリア診断数</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div data-sec="outreach"></div>
+<div data-sec="news"></div>
+<div data-sec="app"></div>
+<div data-sec="footer"></div>
+
+<script src="shared/sprite.js"></script>
+<script>window.WV = { acc: 'purple', mode: 'light', noFrame: true }; window.LP_VSW = [['v3-w1-ribbon.html','W1 Ribbon'],['v3-w2-horizon.html','W2 Horizon'],['v3-w3-stream.html','W3 Stream'],['v3-w4-bands.html','W4 Bands'],['v3-w5-steer.html','W5 Steer'],['v3-w6-scroll.html','W6 Scroll'],['v3-w7-bloom.html','W7 Bloom'],['v3-w8-glass.html','W8 Glass'],['v3-w9-assemble.html','W9 Assemble'],['v3-w10-vortex.html','W10 Vortex'],['index.html','Index']];</script>
+<script src="js/sections.js"></script>
+<script src="js/striped-waves.js"></script>
+<script src="js/wv.js"></script>
+<script src="js/lp.js"></script>
+<script src="js/feat2.js"></script>
+<script src="js/w5.js"></script>
+<script src="js/fvtext.js"></script>
+<script>
+(function () {
+  const sp = LP.sp();
+  const fv = document.getElementById('fv'), cv = fv.querySelector('.fv__gl');
+  const w = LP.addWaves(cv, { preset: 2, angle: 24, density: 200, lineWidth: 16, params: { posX: 0.04 } }, 'fv');
+  const tgt = { a: 0, y: 0 };
+  fv.addEventListener('pointermove', (e) => { const r = fv.getBoundingClientRect(); tgt.a = ((e.clientX - r.left) / r.width - 0.5) * 90; tgt.y = (0.5 - (e.clientY - r.top) / r.height) * 0.3; });
+  fv.addEventListener('pointerleave', () => { tgt.a = 0; tgt.y = 0; });
+  fv.addEventListener('click', (e) => { if (!e.target.closest('button')) w.dyn.boost = 5; });
+  (function tick() { w.dyn.angle += (tgt.a - w.dyn.angle) * 0.06; w.dyn.posY += (tgt.y - w.dyn.posY) * 0.06; w.dyn.boost *= 0.95; requestAnimationFrame(tick); })();
+  const dc = document.querySelector('.data__gl');
+  if (dc) LP.addWaves(dc, { preset: 4, density: 60, lineWidth: 60, angle: -8, glowOnHover: false, params: { posY: -0.2, falloff: 0.8 } }, 'section');
+})();
+</script>
+</body>
+</html>
