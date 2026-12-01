@@ -323,9 +323,9 @@
     tag: '<svg viewBox="0 0 16 16"><path d="M2 2h5.6L14 8.4 8.4 14 2 7.6z"/><circle cx="5" cy="5" r=".9"/></svg>'
   };
   /* 01 agent pipeline — thin isometric slabs that lift as each step runs */
-  function pipeVis() {
+  function pipeVis(n = 70) {   /* n: updates per year shown on the release card (W1 70, W11 200) */
     const X = 132, ys = [74, 146, 218, 290, 362];
-    const steps = [['Figma', 'デザインシステム', 'figma'], ['rules.md', '開発ルール', 'doc'], ['コード生成', 'Figma to Code', 'code'], ['テスト自動生成', 'rules → テストケース', 'test'], ['リリース', '年間70回以上', 'ship']];
+    const steps = [['Figma', 'デザインシステム', 'figma'], ['rules.md', '開発ルール', 'doc'], ['コード生成', 'Figma to Code', 'code'], ['テスト自動生成', 'rules → テストケース', 'test'], ['リリース', `年間${n}回以上`, 'ship']];
     let g = '';
     ys.forEach((y, i) => {
       if (i < ys.length - 1) g += `<path class="plink" data-i="${i}" d="M${X} ${y + 34} L${X} ${ys[i + 1] - 24}"/><path class="plink__beam" data-i="${i}" pathLength="1" d="M${X} ${y + 34} L${X} ${ys[i + 1] - 24}"/>`;
@@ -337,18 +337,19 @@
         <path class="sh" d="M${X - 30} ${y - 1} L${X} ${y - 16} L${X + 30} ${y - 1}"/></g></g>`;
     });
     const labels = steps.map((st, i) => `<li class="pstep" data-i="${i}" style="top:${ys[i] - 21}px"><span class="pstep__ic">${ICON[st[2]]}</span><span class="pstep__t"><b>${st[0]}</b><small>${st[1]}</small></span><span class="pstate"><i></i><em>待機</em></span></li>`).join('');
-    let bars = ''; for (let i = 0; i < 14; i++) bars += `<i style="--h:${(0.3 + 0.7 * Math.abs(Math.sin(i * 1.27 + 0.5))).toFixed(2)}"></i>`;
-    return `<div class="pipe tiltable" data-demo="pipe">
+    /* releases per month: a clear rising trend with some month-to-month variation (not 14 near-equal bars) */
+    let bars = ''; for (let i = 0; i < 14; i++) bars += `<i style="--h:${Math.min(1, 0.14 + 0.78 * Math.pow(i / 13, 1.35) + 0.1 * Math.sin(i * 2.3)).toFixed(2)}"></i>`;
+    return `<div class="pipe tiltable" data-demo="pipe" data-rel="${n}">
       <p class="vlabel"><span>AGENT PIPELINE</span><em>開発フロー</em></p>
       <svg class="pipe__svg" viewBox="0 0 600 440" aria-hidden="true">
         <defs><radialGradient id="slabGlow"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></radialGradient></defs>${g}</svg>
       <ul class="pipe__steps">${labels}</ul>
       <div class="pipe__rel">
-        <p class="pipe__relh"><span>${ICON.ship}RELEASE</span><b class="pipe__no">#070</b></p>
+        <p class="pipe__relh"><span>${ICON.ship}RELEASE</span><b class="pipe__no">#${String(n).padStart(3, '0')}</b></p>
         <span class="pipe__env">Production</span>
         <ul class="pipe__log"><li data-l="2"><i></i>コードを生成</li><li data-l="3"><i></i>テストケース <b data-pass>0</b>件</li><li data-l="4"><i></i>本番にリリース</li></ul>
         <div class="pipe__bars">${bars}</div>
-        <p class="pipe__relf">年間<em>70</em>回以上の<br>アップデート</p>
+        <p class="pipe__relf">年間<em>${n}</em>回以上の<br>アップデート</p>
       </div>
     </div>`;
   }
@@ -373,7 +374,7 @@
   }
   /* 03 retrieval — plan → scored sources → proposal */
   function retVis() {
-    const jobs = [['事業企画', .92, 'A'], ['プロダクト', .78, 'B'], ['マーケティング', .64, 'C']];
+    const jobs = [['事業企画', .94, 'A'], ['プロダクト', .58, 'B'], ['マーケティング', .31, 'C']];   /* fit spread wide enough to read the ranking */
     const xs = jobs.map((_, i) => 34 + i * 156);
     const up = xs.map((x, i) => `<path class="lk lk--up" data-i="${i}" pathLength="1" d="M${x + 70} 76 L${x + 70} 112"/>`).join('');
     const dn = xs.map((x, i) => `<path class="lk lk--dn" data-i="${i}" pathLength="1" d="M${x + 70} 218 C${x + 70} 232, 260 228, 260 244"/>`).join('');
@@ -428,6 +429,8 @@
     el.outerHTML = f(el);
   });
   document.querySelectorAll('[data-mini]').forEach((el) => { el.innerHTML = miniViz(el.dataset.mini); });
+  /* reuse a W1 feature visual anywhere: <div data-vis="pipe|orb|ret" data-n="200"> (feat2.js then runs it) */
+  document.querySelectorAll('[data-vis]').forEach((el) => { const k = el.dataset.vis; el.outerHTML = k === 'pipe' ? pipeVis(+el.dataset.n || 70) : k === 'orb' ? orbVis() : retVis(); });
 
   /* version switcher */
   const files = window.LP_VSW || [['v1-laser-dark.html', 'V1 Dark'], ['v2-laser-light.html', 'V2 Light'], ['v3-wires-light.html', 'V3 Wires'], ['v4-ace-neon.html', 'V4 Neon A'], ['index.html', 'Index']];

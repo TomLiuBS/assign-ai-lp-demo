@@ -19,7 +19,7 @@
   function pipe(root) {
     const slabs = qsa('.slab', root), beams = qsa('.plink__beam', root), steps = qsa('.pstep', root);
     const no = qs('.pipe__no', root), pass = qs('[data-pass]', root), rel = qs('.pipe__rel', root), log = qsa('.pipe__log li', root);
-    let release = 70, gen = 0;
+    let release = +root.dataset.rel || 70, gen = 0;
     const st = visible(root);
     const set = (i, state) => {
       slabs[i].classList.remove('is-on', 'is-done'); steps[i].classList.remove('is-on', 'is-done');
@@ -45,7 +45,7 @@
       run(0);
     }
     steps.forEach((s, i) => s.addEventListener('click', () => run(i)));
-    if (LP.reduced) { slabs.forEach((_, i) => set(i, 'done')); set(2, 'on'); qs('em', steps[2]).classList.remove('shimmer'); log.forEach((l) => l.classList.add('is-on')); pass.textContent = 24; no.textContent = '#071'; rel.classList.add('is-on'); return; }
+    if (LP.reduced) { slabs.forEach((_, i) => set(i, 'done')); set(2, 'on'); qs('em', steps[2]).classList.remove('shimmer'); log.forEach((l) => l.classList.add('is-on')); pass.textContent = 24; no.textContent = '#' + String(release + 1).padStart(3, '0'); rel.classList.add('is-on'); return; }
     run(0);
   }
 

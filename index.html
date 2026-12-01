@@ -43,13 +43,26 @@
   .older__hide, .older[open] .older__show { display: none; }
   .older[open] .older__hide { display: inline; }
   .older > summary:hover .older__hint { border-color: var(--ink); color: var(--ink); }
+  .card--wide { grid-column: 1 / -1; }
+  .card--wide .pv { height: 560px; }
+  @media (max-width: 900px) { .card--wide .pv { height: 300px; } }
   .note { margin-top: 36px; font-size: 12.5px; line-height: 1.9; color: var(--g2); }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .pv { height: 260px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>V3 ブラッシュアップ — Striped Waves × 6</h1>
+  <h1>クライアント案 — W11</h1>
+  <p class="lead">クライアントのご要望に合わせて W1〜W6 の要素を組み合わせた案です。全体は白ベースで、デザインの印象は <b>W6</b>（1本のウェーブが背景に常にあり、セクションごとに形を変えます）。TOP は W6、コンセプトは <b>W3</b>（文字サイズと間隔を詰めて調整）、特長①③は <b>W1</b>、特長②は <b>W4</b>（データ統合の表現を追加）、独自データは <b>W1</b>（数字にカーソルを合わせると顧客の声が表示）。テキストは新しい原稿に差し替えています。</p>
+  <div class="grid">
+    <div class="card card--wide">
+      <a class="pv" href="v3-w11-client.html"><iframe src="v3-w11-client.html?embed" loading="lazy" title="W11"></iframe></a>
+      <div class="meta"><p class="tag">W11 <span>初期表示：ブルー / ライト</span></p><h2>Client — クライアント案</h2>
+        <p>FV：W6 の FV に新しいメッセージ「伴走型のキャリア支援を実現する独自のAI活用」。コンセプト：W3 の文章レール（1文ずつ点灯）を小さめの文字で。特長：W6 のカードデッキに、①W1 のエージェントパイプライン（年200回のリリース推移）、②W4 のニーズボード＋5つのデータの統合、③W1 の求人マッチング（適合度に差をつけて調整）。データ：W1 の数字＋ホバーで顧客の声。</p><p class="themes">テーマ別に開く：<a href="v3-w11-client.html?c=blue&m=light">ブルー・ライト</a> · <a href="v3-w11-client.html?c=mono&m=light">モノ・ライト</a> · <a href="v3-w11-client.html?c=purple&m=light">パープル・ライト</a> · <a href="v3-w11-client.html?c=blue&m=dark">ブルー・ダーク</a></p><a class="lnk" href="v3-w11-client.html">開く →</a></div>
+    </div>
+  </div>
+
+  <h1 style="margin-top:72px">V3 ブラッシュアップ — Striped Waves × 6</h1>
   <p class="lead">originkit の Striped Waves シェーダー（素の JS に移植）をベースに、配置と動きを変えた6案です。各ページ左下の <b>Theme</b> パネルで <b>カラー（ブルー / モノ / パープル / カスタム）</b>と<b>ライト / ダーク</b>を切り替えられ、設定は URL に保存されます。ページのアクセントカラーは選んだ色に追従し、ASSIGN ロゴとサイトヘッダーは赤のままです。各案でサービスコンセプト・サービス特長・データのデザインがそれぞれ異なります。W2〜W6 はコンテンツ列の枠線なし、ライトモードはよりクリーンで柔らかいウェーブです。</p>
   <div class="grid">
     <div class="card">
