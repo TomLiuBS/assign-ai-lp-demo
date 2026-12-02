@@ -192,8 +192,8 @@ html.w11page, html.w11page body { overflow-x: clip; }
 .w11page .lbtn { border-radius: calc(6px * var(--rs, 1)); }
 .w11page .hdr .btn { border-radius: calc(4px * var(--rs, 1)); }
 .w11page .pill { height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }   /* section labels: slash + text, no pill wrapper (client) */
-.w11page .w6card { border-radius: calc(28px * var(--rs, 1)); }
-.w11page .w6card__vis { border-radius: max(calc(28px * var(--rs, 1) - 8px), calc(4px * var(--rs, 1))); }
+.w11page .w6card { border-radius: calc(20px * var(--rs, 1)); }   /* was 28: too round next to the other cards (8–14) */
+.w11page .w6card__vis { border-radius: max(calc(20px * var(--rs, 1) - 8px), calc(4px * var(--rs, 1))); }
 .w11page .w11voice { border-radius: calc(14px * var(--rs, 1)); }
 .w11page .pstep { border-radius: calc(13px * var(--rs, 1)); }
 .w11page .pstep__ic { border-radius: calc(7px * var(--rs, 1)); }
