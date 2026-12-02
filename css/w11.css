@@ -66,7 +66,7 @@
 .w11v.is-voice { background: color-mix(in srgb, var(--acc) 5%, var(--bg)); }
 .w11v.is-voice .stat__num { opacity: .1; filter: blur(3px); transform: translateY(-8px); }
 .w11voice { position: absolute; left: 18px; right: 18px; bottom: 18px; margin: 0; padding: 16px 18px 15px; border-radius: 14px; background: var(--panel);
-  border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--ln)); box-shadow: var(--shadow-lg); display: grid; gap: 9px;
+  border: 1px solid rgba(0,0,0,.1); box-shadow: 0 18px 40px -10px rgba(0,0,0,.14), 0 3px 8px rgba(0,0,0,.05); display: grid; gap: 9px;
   opacity: 0; transform: translateY(14px) scale(.98); pointer-events: none; transition: opacity .4s var(--ease), transform .55s var(--ease); }
 .w11v.is-voice .w11voice { opacity: 1; transform: none; }
 .w11voice__h { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--txt); }
@@ -107,7 +107,7 @@
 .w11n { margin-top: 56px; display: flex; gap: 24px; align-items: flex-start; }
 .w11n__item { position: relative; flex: 1 0 0; min-width: 0; display: grid; gap: 20px; align-content: start; overflow: visible; background: none; cursor: default; outline: none; }
 .w11n__item:focus-visible { box-shadow: 0 0 0 2px var(--acc); border-radius: calc(6px * var(--rs, 1)); }
-.w11n__div { flex: none; align-self: stretch; width: 1px; min-height: 160px; background: var(--ln); }
+.w11n__div { flex: none; align-self: stretch; width: 1px; min-height: 160px; background: color-mix(in srgb, var(--acc) 22%, transparent); }   /* see-through theme colour, like the concept rail */
 .w11n__lbl { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: .02em; color: var(--txt); transition: color .3s; }
 .w11n__num { display: flex; align-items: flex-end; gap: 4px; white-space: nowrap; }
 .w11n__num b { font: 500 86px/1.05 "Shippori Mincho B1", "Yu Mincho", serif; letter-spacing: 0; font-variant-numeric: lining-nums;
@@ -119,7 +119,10 @@
 .w11n__item.is-voice .w11n__lbl { color: var(--acc); }
 /* the customer voice is now a popover under the number (no card behind the figures) */
 .w11n__item .w11voice { left: 0; right: auto; bottom: auto; top: calc(100% + 16px); width: min(100%, 340px); z-index: 5; border-radius: calc(14px * var(--rs, 1)); }
-.w11n__item .w11voice::before { content: ""; position: absolute; left: 28px; top: -6px; width: 10px; height: 10px; background: var(--panel); border-left: 1px solid color-mix(in srgb, var(--acc) 30%, var(--ln)); border-top: 1px solid color-mix(in srgb, var(--acc) 30%, var(--ln)); transform: rotate(45deg); }
+.w11n__item .w11voice::before { content: ""; position: absolute; left: 28px; top: -6px; width: 10px; height: 10px; background: var(--panel); border-left: 1px solid rgba(0,0,0,.1); border-top: 1px solid rgba(0,0,0,.1); transform: rotate(45deg); }
+/* dark grounds: black outline disappears, so a faint white one; deeper black shadow */
+.t-dark .w11voice, .mode-dark .w11voice { border-color: rgba(255,255,255,.12); box-shadow: 0 18px 40px -10px rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.3); }
+.t-dark .w11n__item .w11voice::before, .mode-dark .w11n__item .w11voice::before { border-color: rgba(255,255,255,.12); }
 .w11d .data__in { padding-bottom: 200px; }   /* room for the popover under the figures */
 
 /* ---------- 対外活動 (Figma 5243:139706) ---------- */
@@ -175,8 +178,8 @@
 .w11tag--sm { font-size: 12px; }
 .w11news__ft { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--txt); transition: color .3s; }
 .w11news__feat:hover .w11news__ft { color: var(--acc); }
-.w11news__list { flex: 1 0 0; min-width: 0; align-self: stretch; border-top: 1px solid var(--ln); list-style: none; }
-.w11news__list a { display: flex; flex-direction: column; gap: 10px; padding: 24px 0; border-bottom: 1px solid var(--ln); color: inherit; text-decoration: none; }
+.w11news__list { flex: 1 0 0; min-width: 0; align-self: stretch; border-top: 1px solid color-mix(in srgb, var(--acc) 22%, transparent); list-style: none; }
+.w11news__list a { display: flex; flex-direction: column; gap: 10px; padding: 24px 0; border-bottom: 1px solid color-mix(in srgb, var(--acc) 22%, transparent); color: inherit; text-decoration: none; }
 .w11news__t { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s; }
 .w11news__list a:hover .w11news__t { color: var(--acc); }
 
