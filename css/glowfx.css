@@ -1,4 +1,8 @@
-/* Edge-only variants of the Border Glow inner fill (W6 feature cards feedback:
+/* Based on "Border Glow" by React Bits — https://reactbits.dev
+   Copyright (c) 2026 David Haz. MIT + Commons Clause License Condition v1.0 (see the notice in
+   css/lp.css and the full text in THIRD_PARTY_NOTICES.md).
+
+   Edge-only variants of the Border Glow inner fill (W6 feature cards feedback:
    "keep the effect near the edge, cover no more than ~30% of the card").
    The ring (.bg-border) and the rim light (.edge-light) stay as they are; only .bg-fill changes.
    Add one class to a .bglow card: gfx-band / gfx-bloom / gfx-rim / gfx-wash. */

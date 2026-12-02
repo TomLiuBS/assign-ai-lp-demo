@@ -325,7 +325,17 @@
   };
 
 
-  /* ---------- border glow (reactbits "Border Glow" technique, vanilla) ---------- */
+  /* ---------- border glow ----------
+     Ported to vanilla JS from "Border Glow" by React Bits — https://reactbits.dev
+     Copyright (c) 2026 David Haz. MIT + Commons Clause License Condition v1.0.
+     Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+     associated documentation files (the "Software"), to deal in the Software without restriction,
+     including without limitation the rights to use, copy, modify, merge, publish, and distribute the
+     Software as part of an application, website, or product, subject to the following conditions:
+     The above copyright notice and this permission notice shall be included in all copies or
+     substantial portions of the Software. Commons Clause: the components themselves may not be sold,
+     sublicensed or redistributed, alone, in a bundle or as a ported version.
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Full text: THIRD_PARTY_NOTICES.md */
   const GPOS = ['80% 55%', '69% 34%', '8% 6%', '41% 38%', '86% 85%', '82% 18%', '51% 4%'], CMAP = [0, 1, 2, 0, 1, 2, 1];
   const easeOutC = (x) => 1 - Math.pow(1 - x, 3), easeInC = (x) => x * x * x;
   function tween({ start = 0, end = 100, duration = 1000, delay = 0, ease = easeOutC, onUpdate, onEnd }) {

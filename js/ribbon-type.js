@@ -1,5 +1,6 @@
 /* Ribbon Type — an original vanilla-WebGL take on "text printed on satin ribbons that twist and
-   wave through 3D space" (reactbits pro Ribbon Type is the visual reference; its source is not used).
+   wave through 3D space". Credit: visual reference — "Ribbon Type" by React Bits Pro
+   (https://pro.reactbits.dev, © David Haz). No React Bits source code is used here; see THIRD_PARTY_NOTICES.md.
 
    Each ribbon is a strip mesh in a perspective camera. Its centre line waves (amplitude / frequency),
    swings toward and away from you (depth), and the strip rocks around its own length (twist).

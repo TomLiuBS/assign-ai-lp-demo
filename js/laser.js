@@ -2,7 +2,9 @@
    product card, splashes along it, pours over its corners and lifts a red fog.
    Energy pulses travel down the beam; each impact calls opts.onImpact(n).
    Pointer: the beam leans toward the cursor, the fog drifts with it.
-   Original shader (inspired by the "laser flow" idea, not copied). */
+   Original shader (inspired by the "laser flow" idea, not copied).
+   Credit: visual reference — "Laser Flow" by React Bits (https://reactbits.dev, © David Haz).
+   No React Bits source code is used here. See THIRD_PARTY_NOTICES.md. */
 (function () {
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `

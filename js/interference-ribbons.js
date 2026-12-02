@@ -1,5 +1,6 @@
 /* Interference Ribbons — an original vanilla-WebGL take on the "ribbon of fine glowing wires"
-   idea (reactbits pro Interference Ribbons is the visual reference; its source is not used).
+   idea. Credit: visual reference — "Interference Ribbons" by React Bits Pro
+   (https://pro.reactbits.dev, © David Haz). No React Bits source code is used here; see THIRD_PARTY_NOTICES.md.
    A ribbon of N strands runs across the frame, swings on a few layered sines and turns over
    along its length. Where it turns edge-on the strands stack into bright knots; strands on the
    far side of a turn thin and fade. Pointer sweeps send light along the strands they cross,

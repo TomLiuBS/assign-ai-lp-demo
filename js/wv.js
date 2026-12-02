@@ -62,14 +62,16 @@
   const qp = new URLSearchParams(location.search);
   const num = (k, d, lo, hi) => { const v = parseFloat(qp.get(k)); return isFinite(v) ? clamp(v, lo, hi) : d; };
   const hexOk = (h) => /^#?[0-9a-f]{6}$/i.test(h || '');
-  const DEF = { acc: cfg.acc || 'blue', mode: cfg.mode || 'dark', hex: '#2563EB', speed: 100, density: 100, line: 100, hover: 100, paused: false };
+  const DEF = { acc: cfg.acc || 'blue', mode: cfg.mode || 'dark', hex: '#2563EB', speed: 100, density: 100, line: 100, hover: 100, paused: false, wave: cfg.wave || 'striped' };
+  const WSTYLES = ['striped', 'ribbons'];   /* pages opt in with window.WV.waveStyle = true (the page swaps its wave on lp:theme) */
   const c0 = qp.get('c');
   const state = {
     acc: PAL[c0] || c0 === 'custom' ? c0 : DEF.acc,
     mode: ['light', 'dark'].includes(qp.get('m')) ? qp.get('m') : DEF.mode,
     hex: hexOk(qp.get('hex')) ? '#' + qp.get('hex').replace('#', '').toUpperCase() : DEF.hex,
     speed: num('ws', 100, 0, 250), density: num('wd', 100, 40, 160), line: num('wl', 100, 40, 300), hover: num('wh', 100, 0, 200),
-    paused: qp.get('wp') === '1'
+    paused: qp.get('wp') === '1',
+    wave: WSTYLES.includes(qp.get('wave')) ? qp.get('wave') : DEF.wave
   };
   const waves = (LP.waves = []);
   LP.wvState = state;
@@ -89,7 +91,9 @@
     tune: '<svg viewBox="0 0 16 16"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.6"/><circle cx="5.5" cy="11.5" r="1.6"/></svg>',
     chev: '<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg>',
     link: '<svg viewBox="0 0 16 16"><path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7l-.8.8M9.2 6.8a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.8-.8"/></svg>',
-    reset: '<svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.8h2.8"/></svg>'
+    reset: '<svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.8h2.8"/></svg>',
+    stripes: '<svg viewBox="0 0 16 16"><path d="M1.5 5c2-2 3.5 2 6.5 0s4.5-2 6.5 0M1.5 8c2-2 3.5 2 6.5 0s4.5-2 6.5 0M1.5 11c2-2 3.5 2 6.5 0s4.5-2 6.5 0"/></svg>',
+    ribbon: '<svg viewBox="0 0 16 16"><path d="M1.5 11.5C5 11.5 5 4.5 8 4.5s3 7 6.5 7M1.5 4.5C5 4.5 5 11.5 8 11.5s3-7 6.5-7"/></svg>'
   };
   const SLIDERS = [['speed', 'Speed', 0, 250, '%'], ['density', 'Density', 40, 160, '%'], ['line', 'Line width', 40, 300, '%'], ['hover', 'Hover glow', 0, 200, '%']];
   const ui = document.createElement('div');
@@ -103,6 +107,12 @@
           <button type="button" data-mode="light">${I.sun}Light</button><button type="button" data-mode="dark">${I.moon}Dark</button>
         </div>
       </div>
+      ${cfg.waveStyle ? `<div class="wvt__sec">
+        <p class="wvt__lbl">Wave style</p>
+        <div class="wvt__seg" role="group" aria-label="Wave style">
+          <button type="button" data-wstyle="striped">${I.stripes}Striped</button><button type="button" data-wstyle="ribbons">${I.ribbon}Ribbons</button>
+        </div>
+      </div>` : ''}
       <div class="wvt__sec">
         <p class="wvt__lbl">Color<span class="wvt__cur"></span></p>
         <div class="wvt__sws" role="group" aria-label="Color">
@@ -138,6 +148,7 @@
   ui.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b === fab) return;
     if (b.dataset.mode) { state.mode = b.dataset.mode; apply(true); }
+    if (b.dataset.wstyle) { state.wave = b.dataset.wstyle; apply(true); }
     if (b.dataset.acc) { state.acc = b.dataset.acc; apply(true); }
     if (b.dataset.act === 'reset') { Object.assign(state, DEF); apply(true); }
     if (b.dataset.act === 'copy') {
@@ -155,6 +166,7 @@
 
   function syncUI() {
     $$('[data-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === state.mode));
+    $$('[data-wstyle]').forEach((b) => b.classList.toggle('is-on', b.dataset.wstyle === state.wave));
     $$('[data-acc]').forEach((b) => b.classList.toggle('is-on', b.dataset.acc === state.acc));
     const p = LP.pal();
     ui.style.setProperty('--wvt-acc', state.acc === 'mono' ? '#E7E9EC' : p.acc);
@@ -177,7 +189,7 @@
       const put = (k, v, d) => (v === d ? u.delete(k) : u.set(k, v));
       u.set('c', state.acc); u.set('m', state.mode);
       if (state.acc === 'custom') u.set('hex', state.hex.replace('#', '')); else u.delete('hex');
-      put('ws', String(state.speed), '100'); put('wd', String(state.density), '100'); put('wl', String(state.line), '100'); put('wh', String(state.hover), '100'); put('wp', state.paused ? '1' : '0', '0');
+      put('ws', String(state.speed), '100'); put('wd', String(state.density), '100'); put('wl', String(state.line), '100'); put('wh', String(state.hover), '100'); put('wp', state.paused ? '1' : '0', '0'); put('wave', state.wave, DEF.wave);
       history.replaceState(null, '', '?' + u.toString());
     }, 120);
   }

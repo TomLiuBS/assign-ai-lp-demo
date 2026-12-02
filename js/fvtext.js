@@ -29,7 +29,9 @@
   }
 
   /* =========================================================
-     W1 · VAPOR — the headline AND the ASSIGN AI lockup condense out of fine mist; the pointer
+     W1 · VAPOR — credit: visual reference "Vapor Type" by React Bits Pro (https://pro.reactbits.dev,
+     © David Haz); original implementation, no React Bits source code used (THIRD_PARTY_NOTICES.md).
+     The headline AND the ASSIGN AI lockup condense out of fine mist; the pointer
      breathes them back into vapour with a soft, ragged falloff.
      Every device pixel of the raster is one particle, so the settled frame IS the crisp raster
      (no dot grid). Only disturbed particles are simulated / redrawn on top of the raster.
