@@ -88,3 +88,127 @@
 @media (max-width: 600px) {
   .w11page .w6fv .fv__h { font-size: 21px; }
 }
+
+/* =========================================================
+   2026-12-02 client round: serif FV, numbers-only data, Figma 対外活動 / お知らせ, corner radius
+   ========================================================= */
+
+/* ---------- FV headline: W1 vapor in Noto Serif JP Bold ---------- */
+.w11page .w6fv .fv__h { font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif; font-weight: 700; letter-spacing: .04em; }
+
+/* ---------- Data: numbers only, no cards (Figma 5270:31844 "BENEFITS") ---------- */
+.w11n { margin-top: 56px; display: flex; gap: 24px; align-items: flex-start; }
+.w11n__item { position: relative; flex: 1 0 0; min-width: 0; display: grid; gap: 20px; align-content: start; overflow: visible; background: none; cursor: default; outline: none; }
+.w11n__item:focus-visible { box-shadow: 0 0 0 2px var(--acc); border-radius: calc(6px * var(--rs, 1)); }
+.w11n__div { flex: none; align-self: stretch; width: 1px; min-height: 160px; background: var(--ln); }
+.w11n__lbl { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: .02em; color: var(--txt); transition: color .3s; }
+.w11n__num { display: flex; align-items: flex-end; gap: 4px; white-space: nowrap; }
+.w11n__num b { font: 500 86px/1.05 "Shippori Mincho B1", "Yu Mincho", serif; letter-spacing: 0; font-variant-numeric: lining-nums;
+  background: linear-gradient(to bottom, #D70C18 50%, #AB0400 50.01%, #BE0C08 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.w11n__num span { padding-bottom: 12px; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--txt); }
+.w11n__item.is-voice .w11n__lbl { color: var(--acc); }
+/* the customer voice is now a popover under the number (no card behind the figures) */
+.w11n__item .w11voice { left: 0; right: auto; bottom: auto; top: calc(100% + 16px); width: min(100%, 340px); z-index: 5; border-radius: calc(14px * var(--rs, 1)); }
+.w11n__item .w11voice::before { content: ""; position: absolute; left: 28px; top: -6px; width: 10px; height: 10px; background: var(--panel); border-left: 1px solid color-mix(in srgb, var(--acc) 30%, var(--ln)); border-top: 1px solid color-mix(in srgb, var(--acc) 30%, var(--ln)); transform: rotate(45deg); }
+.w11d .data__in { padding-bottom: 200px; }   /* room for the popover under the figures */
+
+/* ---------- 対外活動 (Figma 5243:139706) ---------- */
+.w11o { position: relative; color: var(--txt); }
+.w11o .sec-in { padding-bottom: 40px; }
+.w11o__block { margin-top: 32px; display: grid; gap: 24px; padding-top: 32px; }
+.w11o__sub { display: flex; align-items: center; gap: 12px; }
+.w11o__sub b { font-size: 20px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.w11o__sub small { font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--txt-2); white-space: nowrap; }
+.w11o__sub i { flex: 1 0 0; height: 1px; margin-left: 4px; background: var(--ln); }
+.w11o__grid { display: flex; gap: 16px; align-items: stretch; }
+.w11o__side { flex: none; width: 384px; display: flex; flex-direction: column; gap: 16px; }
+.w11o__card { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--ln); border-radius: calc(8px * var(--rs, 1));
+  color: inherit; text-decoration: none; transition: border-color .3s, box-shadow .4s, transform .5s var(--ease); }
+.w11o__card:hover { border-color: color-mix(in srgb, var(--acc) 40%, var(--ln)); box-shadow: var(--shadow); transform: translateY(-2px); }
+.w11o__event { flex: 1 0 auto; gap: 8px; padding: 16px 40px 16px 20px; }
+.w11o__src { display: flex; align-items: center; gap: 8px; font: 500 14px/1.4 var(--ff-en); color: var(--txt-3); }
+.w11o__h3 { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--txt); }
+.w11o__txt { flex: 1 0 auto; font-size: 14px; line-height: 1.7; font-weight: 500; color: var(--txt-2); }
+.w11o__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.w11o__tags li { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: calc(2px * var(--rs, 1)); background: color-mix(in srgb, var(--txt) 6%, var(--panel));
+  font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--txt); white-space: nowrap; }
+.w11o__ext { position: absolute; right: 15px; top: 15px; }
+.w11o__x { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px 40px 16px 20px; }
+.w11o__x .w11o__ext { top: 50%; transform: translateY(-50%); }
+.w11o__xic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #242424; }
+.w11o__xt { display: grid; gap: 8px; }
+.w11o__xt b { font-size: 16px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.w11o__xt small { font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--txt-3); }
+.w11o__main { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.w11o__h { display: flex; align-items: center; gap: 12px; height: 26px; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.w11o__cards { flex: 1 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.w11o__conf { overflow: hidden; }
+.w11o__img { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 230px; border-radius: calc(8px * var(--rs, 1)); overflow: hidden; }
+.w11o__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.w11o__conf:hover .w11o__img img { transform: scale(1.04); }
+.w11o__ov { position: relative; display: flex; flex-direction: column; padding: 40px 16px 8px; line-height: 1.4; color: #fff; background: linear-gradient(to bottom, rgba(36,36,36,.05), #000 75%); white-space: nowrap; }
+.w11o__ov small { margin-bottom: -4px; font-size: 14px; font-weight: 700; }
+.w11o__ov b { font: 300 32px/1.4 "Noto Serif JP", serif; }
+.w11o__t { flex: 1 0 auto; padding: 12px 16px 8px; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--txt); }
+.w11o__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 12px; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--txt-3); }
+/* grey line icons on dark grounds */
+.t-dark .w11o__src img, .t-dark .w11o__ext, .t-dark .w11o__h img, .t-dark .w11o__foot img, .t-dark .w11news__all img { filter: invert(1) brightness(1.6); }
+
+/* ---------- お知らせ (Figma 5243:139890) ---------- */
+.w11news { position: relative; color: var(--txt); }
+.w11news__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.w11news__all { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 500; line-height: 1.2; color: var(--txt); text-decoration: none; white-space: nowrap; }
+.w11news__all:hover { color: var(--acc); }
+.w11news__grid { margin-top: 48px; display: flex; gap: 56px; align-items: flex-start; }
+.w11news__feat { flex: 0 0 min(560px, 51%); display: flex; flex-direction: column; gap: 16px; color: inherit; text-decoration: none; }
+.w11news__img { display: block; aspect-ratio: 560 / 315; border-radius: calc(8px * var(--rs, 1)); overflow: hidden; }
+.w11news__img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1s var(--ease); }
+.w11news__feat:hover .w11news__img img { transform: scale(1.03); }
+.w11news__meta { display: flex; align-items: center; gap: 12px; font: 500 14px/1.4 var(--ff-en); color: var(--txt-2); }
+.w11tag { display: inline-flex; align-items: center; padding: 4px; border-radius: calc(2px * var(--rs, 1)); background: var(--txt); color: var(--bg); font: 500 14px/1.2 var(--ff-jp); white-space: nowrap; }
+.w11tag--sm { font-size: 12px; }
+.w11news__ft { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--txt); transition: color .3s; }
+.w11news__feat:hover .w11news__ft { color: var(--acc); }
+.w11news__list { flex: 1 0 0; min-width: 0; align-self: stretch; border-top: 1px solid var(--ln); list-style: none; }
+.w11news__list a { display: flex; flex-direction: column; gap: 10px; padding: 24px 0; border-bottom: 1px solid var(--ln); color: inherit; text-decoration: none; }
+.w11news__t { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s; }
+.w11news__list a:hover .w11news__t { color: var(--acc); }
+
+/* the Border Glow rim light reaches 44px past each card; on phones that made the page scroll sideways */
+html.w11page, html.w11page body { overflow-x: clip; }
+
+/* ---------- corner radius (Theme panel → Shape → Corner radius; --rs 0–2, 1 = as designed) ----------
+   Every radius is base × --rs. Panels nested in a padded card follow it (outer − 8px), so the roundness
+   stays balanced at any setting; pills stay pills until 0; avatars stay circles. */
+.w11page .lbtn { border-radius: calc(6px * var(--rs, 1)); }
+.w11page .hdr .btn { border-radius: calc(4px * var(--rs, 1)); }
+.w11page .pill { border-radius: calc(999px * var(--rs, 1)); }
+.w11page .w6card { border-radius: calc(28px * var(--rs, 1)); }
+.w11page .w6card__vis { border-radius: max(calc(28px * var(--rs, 1) - 8px), calc(4px * var(--rs, 1))); }
+.w11page .w11voice { border-radius: calc(14px * var(--rs, 1)); }
+.w11page .pstep { border-radius: calc(13px * var(--rs, 1)); }
+.w11page .pstep__ic { border-radius: calc(7px * var(--rs, 1)); }
+.w11page .pipe__rel, .w11page .rcard, .w11page .ret__ans { border-radius: calc(14px * var(--rs, 1)); }
+.w11page .ret__q, .w11page .ret__model, .w11page .pipe__env, .w11page .w4rd__audio { border-radius: calc(999px * var(--rs, 1)); }
+.w11page .rcard__ic { border-radius: calc(5px * var(--rs, 1)); }
+.w11page .w4col, .w11page .w11src, .w11page .w4bub p { border-radius: calc(12px * var(--rs, 1)); }
+.w11page .w4nc, .w11page .w11src li { border-radius: calc(8px * var(--rs, 1)); }
+
+@media (max-width: 960px) {
+  .w11n { flex-direction: column; gap: 28px; }
+  .w11n__div { align-self: stretch; width: auto; height: 1px; min-height: 0; }
+  .w11n__num b { font-size: 68px; }
+  .w11d .data__in { padding-bottom: 120px; }
+  .w11o__grid { flex-direction: column; }
+  .w11o__block > *, .w11o__grid > *, .w11o__card { min-width: 0; }
+  .w11o__sub { flex-wrap: wrap; row-gap: 4px; }
+  .w11o__sub b { font-size: 18px; }
+  .w11o__sub i { display: none; }
+  .w11o__event, .w11o__x { padding-right: 36px; }
+  .w11o__side { width: auto; }
+  .w11o__cards { grid-template-columns: 1fr; }
+  .w11news__grid { flex-direction: column; gap: 32px; }
+  .w11news__feat { flex-basis: auto; width: 100%; }
+  .w11news__list { width: 100%; }
+  .w11news__head { flex-direction: column; align-items: flex-start; }
+}

@@ -42,34 +42,66 @@
     return ('#' + f(0) + f(8) + f(4)).toUpperCase();
   }
   const lum = (hex) => { const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-  /* one picked colour → the whole palette (accent, wave colours, glow, ground), tuned per mode */
-  function customPal(hex, mode) {
-    const [h, s0] = hexToHsl(hex), s = Math.max(s0, 0);
-    if (s < 10) return PAL.mono[mode];   /* near-grey picks behave like Mono */
-    const S = clamp(s, 45, 95);
-    if (mode === 'dark') {
-      const acc = hslToHex(h, S, 64);
-      return { bg: hslToHex(h, 30, 3.5), c: [hslToHex(h, S, 26), hslToHex(h, S, 54), hslToHex(h, S * 0.9, 80)],
-        acc, acc2: hslToHex(h, S, 78), tint: hslToHex(h, S * 0.7, 88), on: lum(acc) > 0.33 ? '#121316' : '#FFFFFF', glow: `${h.toFixed(0)} ${S.toFixed(0)}% 72%` };
-    }
-    const acc = hslToHex(h, S, 46);
-    return { bg: hslToHex(h, 35, 97), c: [hslToHex(h, S, 50), hslToHex(h, S, 64), hslToHex(h, S * 0.9, 82)],
-      acc, acc2: hslToHex(h, S * 0.9, 62), tint: hslToHex(h, S * 0.8, 84), on: lum(acc) > 0.33 ? '#121316' : '#FFFFFF', glow: `${h.toFixed(0)} ${S.toFixed(0)}% 58%` };
+  /* ---------- OKLCH (perceptual) helpers: keep a colour's hue / chroma while moving its lightness ---------- */
+  const toLin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const toSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+  function hexToOklch(hex) {
+    const n = parseInt(hex.slice(1), 16), [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => toLin(v / 255));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q, A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q;
+    return [L, Math.hypot(A, B), Math.atan2(B, A)];
   }
+  /* OKLCH → hex, pulling chroma in until the colour fits sRGB (so hue and lightness are kept) */
+  function oklchToHex(L, C, h) {
+    for (let i = 0; i < 40; i++, C *= 0.94) {
+      const a = C * Math.cos(h), b = C * Math.sin(h);
+      const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3), q = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+      const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * q];
+      if (rgb.every((v) => v > -0.0005 && v < 1.0005) || i === 39)
+        return '#' + rgb.map((v) => Math.round(clamp(toSrgb(clamp(v, 0, 1)), 0, 1) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+  }
+  const hslStr = (hex) => { const [h, s, l] = hexToHsl(hex); return `${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}%`; };
+  /* one colour → the whole palette. Light mode keeps the picked colour EXACTLY as the accent (buttons,
+     links, highlights); dark mode only lifts its lightness so it still reads on black. Wave colours,
+     the second accent, tint, glow and the ground are derived in OKLCH from the same hue / chroma. */
+  function palFromHex(hex, mode) {
+    const [L, C, h] = hexToOklch(hex), c = Math.min(C, 0.25);
+    if (mode === 'dark') {
+      const acc = L < 0.68 ? oklchToHex(0.7, Math.max(c, Math.min(0.14, C * 1.1)), h) : hex.toUpperCase();
+      return { bg: oklchToHex(0.15, Math.min(0.02, c * 0.2), h), c: [oklchToHex(0.34, c, h), oklchToHex(0.56, c, h), oklchToHex(0.82, c * 0.7, h)],
+        acc, acc2: oklchToHex(0.82, c * 0.75, h), tint: oklchToHex(0.9, c * 0.35, h), on: lum(acc) > 0.4 ? '#121316' : '#FFFFFF', glow: hslStr(acc) };
+    }
+    const acc = hex.toUpperCase();
+    return { bg: oklchToHex(0.975, Math.min(0.012, c * 0.08), h), c: [acc, oklchToHex(Math.min(0.88, L + 0.1), c * 0.9, h), oklchToHex(Math.min(0.9, L + 0.2), c * 0.8, h)],
+      acc, acc2: oklchToHex(Math.min(0.86, L + 0.14), c * 0.85, h), tint: oklchToHex(0.88, c * 0.4, h), on: lum(acc) > 0.45 ? '#121316' : '#FFFFFF', glow: hslStr(oklchToHex(Math.min(0.8, L + 0.12), c, h)) };
+  }
+  const customPal = (hex, mode) => palFromHex(hex, mode);
 
   /* ---------- state (page defaults ← URL) ---------- */
   const cfg = window.WV || {};
+  const LABEL = {};
+  if (Array.isArray(cfg.swatches)) {
+    const sw = {};
+    cfg.swatches.forEach(([k, hex, label]) => {
+      if (!PAL[k]) PAL[k] = { light: palFromHex(hex, 'light'), dark: palFromHex(hex, 'dark') };
+      sw[k] = SWATCH[k] || hex; LABEL[k] = label || k;
+    });
+    Object.keys(SWATCH).forEach((k) => delete SWATCH[k]); Object.assign(SWATCH, sw);
+  }
   const qp = new URLSearchParams(location.search);
   const num = (k, d, lo, hi) => { const v = parseFloat(qp.get(k)); return isFinite(v) ? clamp(v, lo, hi) : d; };
   const hexOk = (h) => /^#?[0-9a-f]{6}$/i.test(h || '');
-  const DEF = { acc: cfg.acc || 'blue', mode: cfg.mode || 'dark', hex: '#2563EB', speed: 100, density: 100, line: 100, hover: 100, paused: false };
+  const DEF = { acc: cfg.acc || 'blue', mode: cfg.mode || 'dark', hex: cfg.hex || '#2563EB', speed: 100, density: 100, line: 100, hover: 100, paused: false, rad: 100 };
+  const RSTOPS = [0, 50, 100, 150, 200];   /* corner-radius stops (100 = the designed radii) */
   const c0 = qp.get('c');
   const state = {
     acc: PAL[c0] || c0 === 'custom' ? c0 : DEF.acc,
     mode: ['light', 'dark'].includes(qp.get('m')) ? qp.get('m') : DEF.mode,
     hex: hexOk(qp.get('hex')) ? '#' + qp.get('hex').replace('#', '').toUpperCase() : DEF.hex,
     speed: num('ws', 100, 0, 250), density: num('wd', 100, 40, 160), line: num('wl', 100, 40, 300), hover: num('wh', 100, 0, 200),
-    paused: qp.get('wp') === '1'
+    paused: qp.get('wp') === '1',
+    rad: num('rad', 100, 0, 200)
   };
   const waves = (LP.waves = []);
   LP.wvState = state;
@@ -108,7 +140,7 @@
       <div class="wvt__sec">
         <p class="wvt__lbl">Color<span class="wvt__cur"></span></p>
         <div class="wvt__sws" role="group" aria-label="Color">
-          ${Object.keys(SWATCH).map((k) => `<button type="button" class="wvt__swb" data-acc="${k}" style="--sw:${SWATCH[k]}" aria-label="${k}" title="${k[0].toUpperCase() + k.slice(1)}"></button>`).join('')}
+          ${Object.keys(SWATCH).map((k) => `<button type="button" class="wvt__swb" data-acc="${k}" style="--sw:${SWATCH[k]}" aria-label="${k}" title="${LABEL[k] || k[0].toUpperCase() + k.slice(1)}"></button>`).join('')}
           <label class="wvt__swb wvt__swb--custom" data-acc="custom" title="Custom"><input type="color" aria-label="Custom colour"></label>
           <input class="wvt__hex" type="text" inputmode="text" maxlength="7" spellcheck="false" aria-label="Custom colour hex">
         </div>
@@ -119,6 +151,12 @@
         ${SLIDERS.map(([k, l, lo, hi]) => `<label class="wvt__row"><span>${l}</span><input type="range" min="${lo}" max="${hi}" step="5" data-k="${k}"><output data-o="${k}"></output></label>`).join('')}
         <label class="wvt__row wvt__row--tog"><span>Pause waves</span><input type="checkbox" class="wvt__tog" data-k="paused"></label>
       </div>
+      ${cfg.radius ? `<div class="wvt__sec">
+        <p class="wvt__lbl">Shape</p>
+        <label class="wvt__row"><span>Corner radius</span><input type="range" min="0" max="200" step="1" data-k="rad" list="wvt-rad"><output data-o="rad"></output></label>
+        <datalist id="wvt-rad">${RSTOPS.map((v) => `<option value="${v}"></option>`).join('')}</datalist>
+        <div class="wvt__ticks" aria-hidden="true">${RSTOPS.map((v) => `<i style="--p:${v / 2}%"${v === 100 ? ' class="is-def"' : ''}></i>`).join('')}</div>
+      </div>` : ''}
       <div class="wvt__foot">
         <button type="button" class="wvt__btn" data-act="reset">${I.reset}Reset</button>
         <button type="button" class="wvt__btn" data-act="copy">${I.link}<span>Copy link</span></button>
@@ -152,7 +190,13 @@
   picker.addEventListener('click', () => { if (state.acc !== 'custom') setCustom(state.hex); });
   hexIn.addEventListener('change', () => { const v = hexIn.value.trim(); if (hexOk(v)) setCustom('#' + v.replace('#', '')); else hexIn.value = state.hex; });
   hexIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') hexIn.blur(); });
-  $$('input[type="range"]').forEach((r) => r.addEventListener('input', () => { state[r.dataset.k] = +r.value; tweakWaves(); syncUI(); pushURL(); }));
+  $$('input[type="range"]').forEach((r) => r.addEventListener('input', () => {
+    let v = +r.value;
+    if (r.dataset.k === 'rad') { const near = RSTOPS.find((t) => Math.abs(t - v) <= 6); if (near != null) v = near; state.rad = v; setRadius(); }   /* snap to the stops */
+    else { state[r.dataset.k] = v; tweakWaves(); }
+    syncUI(); pushURL();
+  }));
+  function setRadius() { html.style.setProperty('--rs', (state.rad / 100).toFixed(3)); }
   $('.wvt__tog').addEventListener('change', (e) => { state.paused = e.target.checked; tweakWaves(); pushURL(); });
 
   function syncUI() {
@@ -163,7 +207,7 @@
     $('.wvt__swb--custom').style.setProperty('--sw', state.hex);
     picker.value = state.hex.toLowerCase();
     if (document.activeElement !== hexIn) hexIn.value = state.hex;
-    $('.wvt__cur').textContent = state.acc === 'custom' ? state.hex : state.acc[0].toUpperCase() + state.acc.slice(1);
+    $('.wvt__cur').textContent = state.acc === 'custom' ? state.hex : LABEL[state.acc] || state.acc[0].toUpperCase() + state.acc.slice(1);
     $$('input[type="range"]').forEach((r) => { r.value = state[r.dataset.k]; r.style.setProperty('--v', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%'); });
     $$('output[data-o]').forEach((o) => (o.textContent = Math.round(state[o.dataset.o]) + '%'));
     $('.wvt__tog').checked = state.paused;
@@ -179,20 +223,20 @@
       const put = (k, v, d) => (v === d ? u.delete(k) : u.set(k, v));
       u.set('c', state.acc); u.set('m', state.mode);
       if (state.acc === 'custom') u.set('hex', state.hex.replace('#', '')); else u.delete('hex');
-      put('ws', String(state.speed), '100'); put('wd', String(state.density), '100'); put('wl', String(state.line), '100'); put('wh', String(state.hover), '100'); put('wp', state.paused ? '1' : '0', '0');
+      put('ws', String(state.speed), '100'); put('wd', String(state.density), '100'); put('wl', String(state.line), '100'); put('wh', String(state.hover), '100'); put('wp', state.paused ? '1' : '0', '0'); if (cfg.radius) put('rad', String(state.rad), '100');
       history.replaceState(null, '', '?' + u.toString());
     }, 120);
   }
 
   function apply(push) {
     const p = LP.pal();
-    ['acc-blue', 'acc-mono', 'acc-purple', 'acc-aurora', 'acc-custom', 'mode-dark', 'mode-light'].forEach((c) => html.classList.remove(c));
+    [...html.classList].filter((c) => /^(acc|mode)-/.test(c)).forEach((c) => html.classList.remove(c));
     html.classList.add('acc-' + state.acc, 'mode-' + state.mode);
     html.style.setProperty('--acc', p.acc); html.style.setProperty('--acc-2', p.acc2);
     html.style.setProperty('--acc-tint', p.tint); html.style.setProperty('--on-acc', p.on); html.style.setProperty('--wv-bg', p.bg);
     document.querySelectorAll('[data-themable]').forEach((s) => { s.classList.toggle('t-dark', state.mode === 'dark'); s.classList.toggle('t-light', state.mode === 'light'); });
     waves.forEach((w) => { w.setColors(p.c, w._kind === 'section' ? SECTION_BG[state.mode] : p.bg, p.ink, p.inkMix); w.o.hoverGlowIntensity = state.mode === 'light' ? (w._hoverLight != null ? w._hoverLight : 35) : (w._hoverDark != null ? w._hoverDark : 100); });
-    tweakWaves(); syncUI();
+    tweakWaves(); setRadius(); syncUI();
     if (LP.refreshGlow) LP.refreshGlow();
     if (push) pushURL();
     document.dispatchEvent(new CustomEvent('lp:theme', { detail: state }));

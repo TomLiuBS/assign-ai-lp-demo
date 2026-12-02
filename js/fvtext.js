@@ -50,7 +50,7 @@
     const ptr = { x: -1e5, y: -1e5, px: -1e5, py: -1e5, on: false, sp: 0 };
     /* flow field "roughly in harmony" with the FV wave: its angle is the base direction (screen space, y down),
        a slow noise field bends it ±60° by region, and every particle adds its own spread */
-    const wave = () => (LP.waves || []).find((w) => w.c && w.c.closest && w.c.closest('.fvw')) || null;
+    const wave = () => (LP.waves || []).find((w) => w.c && w.c.closest && w.c.closest('.fvw')) || (LP.waves || [])[0] || null;   /* W6 / W11: the page-level ribbon */
     const flowBase = () => { const w = wave(); const a = w ? (w.o.angle || 0) + ((w.dyn && w.dyn.angle) || 0) : 38; return (-a * Math.PI) / 180; };
     const flowSpeed = () => { const w = wave(); if (!w) return 1; return w.o.paused ? 0.25 : clamp((w.o.speedMul != null ? w.o.speedMul : 1) * (w.o.speed || 50) / 50, 0.3, 2.2); };
     const flowAt = (x, y, t, base) => base + 0.62 * Math.sin(x * 0.0042 / dpr + t * 0.32) + 0.48 * Math.cos(y * 0.0065 / dpr - t * 0.27 + x * 0.0012 / dpr);
