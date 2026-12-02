@@ -374,12 +374,14 @@
   /* 03 retrieval — plan → scored sources → proposal */
   function retVis() {
     const jobs = [['事業企画', .94, 'A'], ['プロダクト', .58, 'B'], ['マーケティング', .31, 'C']];   /* fit spread wide enough to read the ranking */
-    const xs = jobs.map((_, i) => 34 + i * 156);
-    const up = xs.map((x, i) => `<path class="lk lk--up" data-i="${i}" pathLength="1" d="M${x + 70} 76 L${x + 70} 112"/>`).join('');
-    const dn = xs.map((x, i) => `<path class="lk lk--dn" data-i="${i}" pathLength="1" d="M${x + 70} 218 C${x + 70} 232, 260 228, 260 244"/>`).join('');
+    /* one 460px column (x 30–490) shared by the label, the query bar, the three cards and the proposal;
+       even 30px gaps bar → cards → proposal. Only the winning card (A) connects down, straight into the proposal. */
+    const CW = 144, xs = jobs.map((_, i) => 30 + i * (CW + 14));   /* 30 / 188 / 346 */
+    const up = xs.map((x, i) => `<path class="lk lk--up" data-i="${i}" pathLength="1" d="M${x + CW / 2} 88 L${x + CW / 2} 118"/>`).join('');
+    const dn = `<path class="lk lk--dn" data-i="0" pathLength="1" d="M${xs[0] + CW / 2} 218 L${xs[0] + CW / 2} 254"/>`;   /* from A's lifted bottom edge */
     return `<div class="ret tiltable" data-demo="ret">
       <p class="vlabel"><span>MATCHING</span><em>求人案解析</em></p>
-      <svg class="ret__links" viewBox="0 0 520 360" aria-hidden="true">${up}${dn}</svg>
+      <svg class="ret__links" viewBox="0 0 520 372" aria-hidden="true">${up}${dn}</svg>
       <div class="ret__q"><span class="ret__qi">${ICON.search}</span><span class="ret__ql">キャリアプラン</span><span class="ret__qt"></span><i class="caret"></i><span class="ret__model">${ICON.spark}ASSIGN AI</span></div>
       ${jobs.map((j, i) => `<div class="rcard" data-i="${i}" data-fit="${j[1]}" style="left:${xs[i]}px"><span class="rcard__tag">提案</span>
         <p class="rcard__h"><span class="rcard__ic">${ICON.bld}</span><b>株式会社〇〇</b></p><small>${j[0]}</small>
@@ -414,7 +416,7 @@
         ${txt('02', '音声解析', '面談の“声”から、<br>一人ひとりの要望を読み解く音声解析', '面談や説明会音声データを解析し、一人ひとりの要望に最適な支援を。')}
       </article>
       <article class="f2card" id="f3" data-rv style="--d:.16s">
-        ${vis(520, 360, retVis())}
+        ${vis(520, 372, retVis())}
         ${txt('03', '求人案解析', 'キャリアプランを叶える<br>条件提案を実現する求人案解析', '＊件以上の案件から、提案するために＊＊はデータを＊＊＊＊解析')}
       </article>
     </div>
