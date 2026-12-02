@@ -330,7 +330,7 @@
     ys.forEach((y, i) => {
       if (i < ys.length - 1) g += `<path class="plink" data-i="${i}" d="M${X} ${y + 34} L${X} ${ys[i + 1] - 24}"/><path class="plink__beam" data-i="${i}" pathLength="1" d="M${X} ${y + 34} L${X} ${ys[i + 1] - 24}"/>`;
       g += `<path class="pleader" d="M${X + 52} ${y} H${X + 96}"/>`;
-      g += `<g class="slab" data-i="${i}"><ellipse class="slab__glow" cx="${X}" cy="${y + 22}" rx="66" ry="22"/>
+      g += `<g class="slab" data-i="${i}"><ellipse class="slab__glow" cx="${X}" cy="${y + 26}" rx="74" ry="20"/>
         <g class="slab__body"><polygon class="sl" points="${X - 48},${y} ${X},${y + 24} ${X},${y + 34} ${X - 48},${y + 10}"/>
         <polygon class="sr" points="${X},${y + 24} ${X + 48},${y} ${X + 48},${y + 10} ${X},${y + 34}"/>
         <polygon class="st" points="${X},${y - 24} ${X + 48},${y} ${X},${y + 24} ${X - 48},${y}"/></g></g>`;
@@ -341,7 +341,7 @@
     return `<div class="pipe tiltable" data-demo="pipe" data-rel="${n}">
       <p class="vlabel"><span>AGENT PIPELINE</span><em>開発フロー</em></p>
       <svg class="pipe__svg" viewBox="0 0 600 440" aria-hidden="true">
-        <defs><radialGradient id="slabGlow"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></radialGradient></defs>${g}</svg>
+        <defs><radialGradient id="slabGlow"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.34"/><stop offset=".55" style="stop-color:var(--acc);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></radialGradient></defs>${g}</svg>
       <ul class="pipe__steps">${labels}</ul>
       <div class="pipe__rel">
         <p class="pipe__relh"><span>${ICON.ship}RELEASE</span><b class="pipe__no">#${String(n).padStart(3, '0')}</b></p>
