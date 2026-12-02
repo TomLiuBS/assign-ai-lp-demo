@@ -52,3 +52,10 @@ These effects were written from scratch for this project, using the React Bits /
 | Vapor Type (React Bits Pro) | `js/fvtext.js` (W1 vapor headline) |
 | Interference Ribbons (React Bits Pro) | `js/interference-ribbons.js` |
 | Ribbon Type (React Bits Pro) | `js/ribbon-type.js` |
+
+## originkit — https://www.originkit.dev
+
+No originkit code is used in this project.
+
+- **Striped Waves:** an earlier version of the W pages used a port of originkit's Striped Waves code. It was replaced by our own Interference Ribbons renderer (`js/interference-ribbons.js`) on 2026-12-02 and is no longer part of the site.
+- **Neon Border (V4):** used only as a visual reference. `js/neon.js` is an original implementation.

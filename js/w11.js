@@ -1,7 +1,6 @@
 /* W11 — client version (2026-12): white base, W6 overall feel.
    TOP = W6 FV over one fixed page wave that reshapes per section (marks .w6m[data-wave]).
-   The wave is Striped Waves by default; Theme panel → Wave style → Ribbons (?wave=ribbons) swaps in
-   Interference Ribbons with its own per-section poses.
+   The page wave is Interference Ribbons, with its own pose per section.
    Concept = W3 sentence rail (sentences light up with scroll). Features = W6 stacked deck with
    ① W1 agent pipeline ② W4 needs board + data integration ③ W1 matching. Data = W1 stats with
    customer voices on hover / focus / tap. Loads after lp.js and feat2.js. */
@@ -15,26 +14,26 @@
   html.classList.add('w6page', 'w11page');
   if (LP.reduced) html.classList.add('w6-flat');
 
-  /* ---------- the page wave (from W6) ---------- */
+  /* ---------- the page wave: Interference Ribbons (js/interference-ribbons.js) ----------
+     One fixed ribbon behind the whole page; each mark (.w6m[data-wave]) pins a pose, and the pose is
+     interpolated between marks as the viewport centre moves (eased frame by frame). */
   const cv = document.createElement('canvas');
   cv.className = 'w6bg'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  const wave = LP.addWaves(cv, { preset: 2, angle: 0, density: 160, lineWidth: 14, dprCap: 1.25, host: document.body }, 'fv');
-  const BASE = StripedWaves.PRESETS[2];
-  /* angle: 38 ≈ diagonal, 84 ≈ horizontal, -6 ≈ upright */
+  /* poses (height units, y up): fv diagonal · concept / data low horizon · ① upright left · ② horizontal band · ③ diagonal right */
   const S = {
-    fv:   { angle: 38, zoom: 1.00, posX: 0.10, posY: 0.00, lineWidth: 14, density: 160, falloff: 2.9, waveAmount: 0.197, spread: 0.15, twist: 0.39, waveScale: 2.48, op: 1 },
-    /* concept: a low, calm horizon under the sentence rail */
-    cIn:  { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.47, lineWidth: 9, density: 120, falloff: 0.9, waveAmount: 0.08, spread: 0.10, twist: 0.39, waveScale: 2.0, op: 0.7 },
-    cOut: { angle: 84, zoom: 0.92, posX: 0.00, posY: -0.42, lineWidth: 11, density: 150, falloff: 0.55, waveAmount: 0.12, spread: 0.30, twist: 0.2, waveScale: 1.8, op: 0.85 },
-    f1:   { angle: -6, zoom: 1.00, posX: -0.80, posY: 0.00, lineWidth: 16, density: 120, falloff: 1.1, waveAmount: 0.08, spread: 0.06, twist: 0.6, waveScale: 2.6, op: 1 },
-    f2:   { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.02, lineWidth: 12, density: 160, falloff: 0.6, waveAmount: 0.36, spread: 0.22, twist: 0.25, waveScale: 3.4, op: 1 },
-    f3:   { angle: 58, zoom: 1.05, posX: 0.30, posY: 0.02, lineWidth: 12, density: 160, falloff: 1.4, waveAmount: 0.16, spread: 0.55, twist: 1.0, waveScale: 2.2, op: 1 },
-    dIn:  { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.45, lineWidth: 8, density: 140, falloff: 0.25, waveAmount: 0.05, spread: 0.06, twist: 0.2, waveScale: 1.6, op: 0.9 },
-    dOut: { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.36, lineWidth: 10, density: 160, falloff: 0.22, waveAmount: 0.07, spread: 0.12, twist: 0.2, waveScale: 1.6, op: 0.9 },
-    rest: { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.42, lineWidth: 8, density: 110, falloff: 0.5, waveAmount: 0.10, spread: 0.10, twist: 0.3, waveScale: 2.0, op: 0.35 }
+    fv:   { angle: 28, posX: 0.04, posY: -0.04, amplitude: 0.34, ribbonWidth: 0.27, twist: 1.3, waveLength: 1.25, wires: 96, glow: 0.5, op: 1 },
+    cIn:  { angle: -3, posX: 0.00, posY: -0.42, amplitude: 0.12, ribbonWidth: 0.15, twist: 1.0, waveLength: 1.6, wires: 72, glow: 0.4, op: 0.8 },
+    cOut: { angle: -2, posX: 0.00, posY: -0.37, amplitude: 0.16, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.85 },
+    f1:   { angle: 92, posX: -0.64, posY: 0.00, amplitude: 0.12, ribbonWidth: 0.20, twist: 1.6, waveLength: 1.0, wires: 88, glow: 0.5, op: 1 },
+    f2:   { angle: 4, posX: 0.00, posY: -0.04, amplitude: 0.30, ribbonWidth: 0.30, twist: 1.8, waveLength: 1.1, wires: 100, glow: 0.5, op: 1 },
+    f3:   { angle: 58, posX: 0.46, posY: 0.00, amplitude: 0.24, ribbonWidth: 0.26, twist: 1.4, waveLength: 1.0, wires: 96, glow: 0.5, op: 1 },
+    dIn:  { angle: -2, posX: 0.00, posY: -0.43, amplitude: 0.10, ribbonWidth: 0.16, twist: 1.1, waveLength: 1.6, wires: 72, glow: 0.4, op: 0.9 },
+    dOut: { angle: -2, posX: 0.00, posY: -0.36, amplitude: 0.14, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.9 },
+    rest: { angle: -2, posX: 0.00, posY: -0.44, amplitude: 0.10, ribbonWidth: 0.14, twist: 1.0, waveLength: 1.6, wires: 64, glow: 0.35, op: 0.35 }
   };
   const KEYS = Object.keys(S.fv);
+  const wave = LP.addWaves(cv, Object.assign({ host: document.body, clickPulse: false, lineWidth: 1.4, curl: 0.3, depth: 0.7, stripes: 1.8, speed: 0.55, spin: 0.3, dprCap: 1.5 }, S.fv), 'fv');
   const marks = () => qsa('.w6m').filter((m) => S[m.dataset.wave] && !(LP.sp() && m.dataset.sp === '0'));
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const markY = (m) => docTop(m) + (+m.dataset.off || 0);
@@ -74,12 +73,10 @@
   }
   const stateAt = (y) => stateIn(S, KEYS, y);
   const cur = Object.assign({}, S.fv);
-  const DENSITY = 0.78;
   function applyWave(s) {
-    wave.dyn.angle = s.angle; wave.dyn.zoom = s.zoom;
-    wave.dyn.posX = s.posX - BASE.posX; wave.dyn.posY = s.posY - BASE.posY;
-    wave.o.lineWidth = s.lineWidth; wave.o.density = Math.round(s.density * DENSITY);
-    wave.o.params = { falloff: s.falloff, waveAmount: s.waveAmount, sideSpread: s.spread, twist: s.twist, waveScale: s.waveScale };
+    const o = wave.o;
+    o.angle = s.angle; o.posX = s.posX; o.posY = s.posY; o.amplitude = s.amplitude; o.ribbonWidth = s.ribbonWidth;
+    o.twist = s.twist; o.waveLength = s.waveLength; o.wires = Math.round(s.wires); o.glow = s.glow;
     setVar(cv, 'opacity', s.op.toFixed(2));
   }
   function parallax(y) {
@@ -147,83 +144,26 @@
     scrollTo(0, SS.cur);
   }
 
-  /* ---------- optional ribbon page wave: Theme panel → Wave style: Ribbons (?wave=ribbons) ----------
-     Interference Ribbons (js/interference-ribbons.js) with its own pose per section; the same marks drive it. */
-  const R = {
-    fv:   { angle: 28, posX: 0.04, posY: -0.04, amplitude: 0.34, ribbonWidth: 0.27, twist: 1.3, waveLength: 1.25, wires: 96, glow: 0.5, op: 1 },
-    cIn:  { angle: -3, posX: 0.00, posY: -0.42, amplitude: 0.12, ribbonWidth: 0.15, twist: 1.0, waveLength: 1.6, wires: 72, glow: 0.4, op: 0.8 },
-    cOut: { angle: -2, posX: 0.00, posY: -0.37, amplitude: 0.16, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.85 },
-    f1:   { angle: 92, posX: -0.64, posY: 0.00, amplitude: 0.12, ribbonWidth: 0.20, twist: 1.6, waveLength: 1.0, wires: 88, glow: 0.5, op: 1 },
-    f2:   { angle: 4, posX: 0.00, posY: -0.04, amplitude: 0.30, ribbonWidth: 0.30, twist: 1.8, waveLength: 1.1, wires: 100, glow: 0.5, op: 1 },
-    f3:   { angle: 58, posX: 0.46, posY: 0.00, amplitude: 0.24, ribbonWidth: 0.26, twist: 1.4, waveLength: 1.0, wires: 96, glow: 0.5, op: 1 },
-    dIn:  { angle: -2, posX: 0.00, posY: -0.43, amplitude: 0.10, ribbonWidth: 0.16, twist: 1.1, waveLength: 1.6, wires: 72, glow: 0.4, op: 0.9 },
-    dOut: { angle: -2, posX: 0.00, posY: -0.36, amplitude: 0.14, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.9 },
-    rest: { angle: -2, posX: 0.00, posY: -0.44, amplitude: 0.10, ribbonWidth: 0.14, twist: 1.0, waveLength: 1.6, wires: 64, glow: 0.35, op: 0.35 }
-  };
-  const RK = Object.keys(R.fv);
-  const stateAtR = (y) => stateIn(R, RK, y);
-  const curR = Object.assign({}, R.fv);
-  let rib = null, rcv = null, style = 'striped';
-  function ensureRibbons() {
-    if (rib || !window.InterferenceRibbons) return;
-    rcv = document.createElement('canvas'); rcv.className = 'w6bg w11rib'; rcv.setAttribute('aria-hidden', 'true'); rcv.style.display = 'none';
-    document.body.prepend(rcv);
-    rib = LP.addWaves(rcv, Object.assign({ renderer: 'ribbons', host: document.body, clickPulse: false, lineWidth: 1.4, curl: 0.3, depth: 0.7, stripes: 1.8, speed: 0.55, spin: 0.3, dprCap: 1.5 }, R.fv), 'fv');
-  }
-  function applyRibbon(s) {
-    if (!rib) return;
-    const o = rib.o;
-    o.angle = s.angle; o.posX = s.posX; o.posY = s.posY; o.amplitude = s.amplitude; o.ribbonWidth = s.ribbonWidth;
-    o.twist = s.twist; o.waveLength = s.waveLength; o.wires = Math.round(s.wires); o.glow = s.glow;
-    setVar(rcv, 'opacity', s.op.toFixed(2));
-  }
-  function setStyle(next) {
-    style = next === 'ribbons' && window.InterferenceRibbons ? 'ribbons' : 'striped';
-    if (style === 'ribbons') ensureRibbons();
-    cv.style.display = style === 'striped' ? '' : 'none';
-    if (rcv) rcv.style.display = style === 'ribbons' ? '' : 'none';
-    html.dataset.waveStyle = style;
-    /* jump to the pose of the current section, so a switch mid-page doesn't fly in from the FV pose */
-    const y = scrollY + L.vh * 0.5;
-    if (style === 'ribbons') { Object.assign(curR, stateAtR(y).s); applyRibbon(curR); rib.render(performance.now(), true); }
-    else { Object.assign(cur, stateAt(y).s); applyWave(cur); wave.render(performance.now(), true); }
-  }
-  document.addEventListener('lp:theme', (e) => { const w = e.detail && e.detail.wave; if (w && w !== style) setStyle(w); });
-
   /* ---------- frame loop ---------- */
   let label = '', lastY = -1, dirty = true, prevT = performance.now();
   function frame(t) {
     const dt = Math.min(0.05, (t - prevT) / 1000); prevT = t;
     stepScroll(dt);
     const y = scrollY, kk = 1 - Math.exp(-dt * 5.5);
-    let st;
-    if (style === 'ribbons') {
-      st = stateAtR(y + L.vh * 0.5);
-      let settling = false;
-      RK.forEach((k) => { const d = st.s[k] - curR[k]; if (Math.abs(d) > 1e-4) settling = true; curR[k] += d * kk; });
-      if (settling) applyRibbon(curR);
-    } else {
-      st = stateAt(y + L.vh * 0.5);
-      let settling = false;
-      KEYS.forEach((k) => { const d = st.s[k] - cur[k]; if (Math.abs(d) > 1e-4) settling = true; cur[k] += d * kk; });
-      if (settling) applyWave(cur);
-    }
+    const st = stateAt(y + L.vh * 0.5);
+    let settling = false;
+    KEYS.forEach((k) => { const d = st.s[k] - cur[k]; if (Math.abs(d) > 1e-4) settling = true; cur[k] += d * kk; });
+    if (settling) applyWave(cur);
     if (st.label !== label) { label = st.label; html.dataset.wave = label; }
     if (y !== lastY || dirty) { lastY = y; dirty = false; conceptScroll(); deck(y); parallax(y); }
     requestAnimationFrame(frame);
   }
-  function still() {
-    measure();
-    if (style === 'ribbons' && rib) { Object.assign(curR, R.fv); applyRibbon(curR); rib.render(performance.now(), true); }
-    else { Object.assign(cur, S.fv); applyWave(cur); wave.render(performance.now(), true); }
-    conceptScroll(); deck(scrollY);
-  }
+  function still() { measure(); Object.assign(cur, S.fv); applyWave(cur); wave.render(performance.now(), true); conceptScroll(); deck(scrollY); }
   let mq = 0; const remeasure = () => { cancelAnimationFrame(mq); mq = requestAnimationFrame(measure); };
   addEventListener('resize', remeasure); addEventListener('load', remeasure);
   if (document.fonts) document.fonts.ready.then(remeasure);
   if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
   measure();
-  setStyle((LP.wvState && LP.wvState.wave) || 'striped');
   if (LP.reduced) { still(); addEventListener('resize', still); } else requestAnimationFrame(frame);
   cards.forEach((c) => LP.borderGlow(c, { sweepOnView: true, pad: 44 }));
 

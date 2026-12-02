@@ -2,19 +2,19 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<script src="gate.js?v=20261202114524"></script>
+<script src="gate.js?v=20261202115222"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>アサインAI LP — W5 Steer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Shippori+Mincho+B1:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script>if (/[?&]static/.test(location.search)) document.documentElement.classList.add('is-static');</script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/base.css?v=20261202114524">
-<link rel="stylesheet" href="shared/site.css?v=20261202114524">
-<link rel="stylesheet" href="css/lp.css?v=20261202114524">
-<link rel="stylesheet" href="css/wv.css?v=20261202114524">
-<link rel="stylesheet" href="css/fvtext.css?v=20261202114524">
-<link rel="stylesheet" href="css/w5.css?v=20261202114524">
+<link rel="stylesheet" href="shared/base.css?v=20261202115222">
+<link rel="stylesheet" href="shared/site.css?v=20261202115222">
+<link rel="stylesheet" href="css/lp.css?v=20261202115222">
+<link rel="stylesheet" href="css/wv.css?v=20261202115222">
+<link rel="stylesheet" href="css/fvtext.css?v=20261202115222">
+<link rel="stylesheet" href="css/w5.css?v=20261202115222">
 </head>
 <body>
 <div data-sec="header"></div>
@@ -310,27 +310,26 @@
 <div data-sec="app"></div>
 <div data-sec="footer"></div>
 
-<script src="shared/sprite.js?v=20261202114524"></script>
+<script src="shared/sprite.js?v=20261202115222"></script>
 <script>window.WV = { acc: 'purple', mode: 'light', noFrame: true }; window.LP_VSW = [['v3-w1-ribbon.html','W1 Ribbon'],['v3-w2-horizon.html','W2 Horizon'],['v3-w3-stream.html','W3 Stream'],['v3-w4-bands.html','W4 Bands'],['v3-w5-steer.html','W5 Steer'],['v3-w6-scroll.html','W6 Scroll'],['v3-w7-bloom.html','W7 Bloom'],['v3-w8-glass.html','W8 Glass'],['v3-w9-assemble.html','W9 Assemble'],['v3-w10-vortex.html','W10 Vortex'],['v3-w11-client.html','W11 Client'],['index.html','Index']];</script>
-<script src="js/sections.js?v=20261202114524"></script>
-<script src="js/striped-waves.js?v=20261202114524"></script>
-<script src="js/wv.js?v=20261202114524"></script>
-<script src="js/lp.js?v=20261202114524"></script>
-<script src="js/feat2.js?v=20261202114524"></script>
-<script src="js/w5.js?v=20261202114524"></script>
-<script src="js/fvtext.js?v=20261202114524"></script>
+<script src="js/sections.js?v=20261202115222"></script>
+<script src="js/interference-ribbons.js?v=20261202115222"></script>
+<script src="js/wv.js?v=20261202115222"></script>
+<script src="js/lp.js?v=20261202115222"></script>
+<script src="js/feat2.js?v=20261202115222"></script>
+<script src="js/w5.js?v=20261202115222"></script>
+<script src="js/fvtext.js?v=20261202115222"></script>
 <script>
 (function () {
   const sp = LP.sp();
   const fv = document.getElementById('fv'), cv = fv.querySelector('.fv__gl');
-  const w = LP.addWaves(cv, { preset: 2, angle: 24, density: 200, lineWidth: 16, params: { posX: 0.04 } }, 'fv');
+  /* Interference Ribbons, steered by the cursor (dyn.angle / dyn.posY), click = surge + pulse */
+  const w = LP.addWaves(cv, { wires: 110, lineWidth: 1.4, ribbonWidth: 0.28, amplitude: 0.3, waveLength: 1.2, angle: 24, twist: 1.5, curl: 0.3, glow: 0.55, speed: 0.6, spin: 0.35, posX: 0.04, clickPulse: false }, 'fv');
   const tgt = { a: 0, y: 0 };
   fv.addEventListener('pointermove', (e) => { const r = fv.getBoundingClientRect(); tgt.a = ((e.clientX - r.left) / r.width - 0.5) * 90; tgt.y = (0.5 - (e.clientY - r.top) / r.height) * 0.3; });
   fv.addEventListener('pointerleave', () => { tgt.a = 0; tgt.y = 0; });
-  fv.addEventListener('click', (e) => { if (!e.target.closest('button')) w.dyn.boost = 5; });
+  fv.addEventListener('click', (e) => { if (e.target.closest('button, a')) return; w.dyn.boost = 5; const r = fv.getBoundingClientRect(); if (w.pulse) w.pulse((e.clientX - r.left) / r.width); });
   (function tick() { w.dyn.angle += (tgt.a - w.dyn.angle) * 0.06; w.dyn.posY += (tgt.y - w.dyn.posY) * 0.06; w.dyn.boost *= 0.95; requestAnimationFrame(tick); })();
-  const dc = document.querySelector('.data__gl');
-  if (dc) LP.addWaves(dc, { preset: 4, density: 60, lineWidth: 60, angle: -8, glowOnHover: false, params: { posY: -0.2, falloff: 0.8 } }, 'section');
 })();
 </script>
 </body>

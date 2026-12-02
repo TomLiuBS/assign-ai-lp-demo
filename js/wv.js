@@ -62,16 +62,14 @@
   const qp = new URLSearchParams(location.search);
   const num = (k, d, lo, hi) => { const v = parseFloat(qp.get(k)); return isFinite(v) ? clamp(v, lo, hi) : d; };
   const hexOk = (h) => /^#?[0-9a-f]{6}$/i.test(h || '');
-  const DEF = { acc: cfg.acc || 'blue', mode: cfg.mode || 'dark', hex: '#2563EB', speed: 100, density: 100, line: 100, hover: 100, paused: false, wave: cfg.wave || 'striped' };
-  const WSTYLES = ['striped', 'ribbons'];   /* pages opt in with window.WV.waveStyle = true (the page swaps its wave on lp:theme) */
+  const DEF = { acc: cfg.acc || 'blue', mode: cfg.mode || 'dark', hex: '#2563EB', speed: 100, density: 100, line: 100, hover: 100, paused: false };
   const c0 = qp.get('c');
   const state = {
     acc: PAL[c0] || c0 === 'custom' ? c0 : DEF.acc,
     mode: ['light', 'dark'].includes(qp.get('m')) ? qp.get('m') : DEF.mode,
     hex: hexOk(qp.get('hex')) ? '#' + qp.get('hex').replace('#', '').toUpperCase() : DEF.hex,
     speed: num('ws', 100, 0, 250), density: num('wd', 100, 40, 160), line: num('wl', 100, 40, 300), hover: num('wh', 100, 0, 200),
-    paused: qp.get('wp') === '1',
-    wave: WSTYLES.includes(qp.get('wave')) ? qp.get('wave') : DEF.wave
+    paused: qp.get('wp') === '1'
   };
   const waves = (LP.waves = []);
   LP.wvState = state;
@@ -107,12 +105,6 @@
           <button type="button" data-mode="light">${I.sun}Light</button><button type="button" data-mode="dark">${I.moon}Dark</button>
         </div>
       </div>
-      ${cfg.waveStyle ? `<div class="wvt__sec">
-        <p class="wvt__lbl">Wave style</p>
-        <div class="wvt__seg" role="group" aria-label="Wave style">
-          <button type="button" data-wstyle="striped">${I.stripes}Striped</button><button type="button" data-wstyle="ribbons">${I.ribbon}Ribbons</button>
-        </div>
-      </div>` : ''}
       <div class="wvt__sec">
         <p class="wvt__lbl">Color<span class="wvt__cur"></span></p>
         <div class="wvt__sws" role="group" aria-label="Color">
@@ -148,7 +140,6 @@
   ui.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b === fab) return;
     if (b.dataset.mode) { state.mode = b.dataset.mode; apply(true); }
-    if (b.dataset.wstyle) { state.wave = b.dataset.wstyle; apply(true); }
     if (b.dataset.acc) { state.acc = b.dataset.acc; apply(true); }
     if (b.dataset.act === 'reset') { Object.assign(state, DEF); apply(true); }
     if (b.dataset.act === 'copy') {
@@ -166,7 +157,6 @@
 
   function syncUI() {
     $$('[data-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === state.mode));
-    $$('[data-wstyle]').forEach((b) => b.classList.toggle('is-on', b.dataset.wstyle === state.wave));
     $$('[data-acc]').forEach((b) => b.classList.toggle('is-on', b.dataset.acc === state.acc));
     const p = LP.pal();
     ui.style.setProperty('--wvt-acc', state.acc === 'mono' ? '#E7E9EC' : p.acc);
@@ -189,7 +179,7 @@
       const put = (k, v, d) => (v === d ? u.delete(k) : u.set(k, v));
       u.set('c', state.acc); u.set('m', state.mode);
       if (state.acc === 'custom') u.set('hex', state.hex.replace('#', '')); else u.delete('hex');
-      put('ws', String(state.speed), '100'); put('wd', String(state.density), '100'); put('wl', String(state.line), '100'); put('wh', String(state.hover), '100'); put('wp', state.paused ? '1' : '0', '0'); put('wave', state.wave, DEF.wave);
+      put('ws', String(state.speed), '100'); put('wd', String(state.density), '100'); put('wl', String(state.line), '100'); put('wh', String(state.hover), '100'); put('wp', state.paused ? '1' : '0', '0');
       history.replaceState(null, '', '?' + u.toString());
     }, 120);
   }
@@ -210,8 +200,8 @@
   /* create a wave canvas that follows the theme; kind 'fv' uses the FV ground, 'section' the section ground */
   LP.addWaves = function (canvas, opts, kind) {
     const p = LP.pal();
-    const Ctor = opts && opts.renderer === 'ribbons' ? window.InterferenceRibbons : window.StripedWaves;   /* W2/W3 use Interference Ribbons */
-    const w = new Ctor(canvas, Object.assign({ colors: p.c, background: kind === 'section' ? SECTION_BG[state.mode] : p.bg, ink: p.ink, inkMix: p.inkMix }, opts));
+    const w = new InterferenceRibbons(   /* every W page uses Interference Ribbons (js/interference-ribbons.js) */
+      canvas, Object.assign({ colors: p.c, background: kind === 'section' ? SECTION_BG[state.mode] : p.bg, ink: p.ink, inkMix: p.inkMix }, opts));
     w._kind = kind || 'fv'; w._hoverDark = opts && opts.hoverGlowIntensity != null ? opts.hoverGlowIntensity : 100; w.o.hoverGlowIntensity = state.mode === 'light' ? 35 : w._hoverDark;
     w.o.speedMul = state.speed / 100; w.o.densityMul = state.density / 100; w.o.lineMul = state.line / 100; w.o.hoverMul = state.hover / 100; w.o.paused = state.paused;
     waves.push(w); return w;

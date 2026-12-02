@@ -429,8 +429,10 @@
     el.outerHTML = f(el);
   });
   document.querySelectorAll('[data-mini]').forEach((el) => { el.innerHTML = miniViz(el.dataset.mini); });
-  /* reuse a W1 feature visual anywhere: <div data-vis="pipe|orb|ret" data-n="200"> (feat2.js then runs it) */
-  document.querySelectorAll('[data-vis]').forEach((el) => { const k = el.dataset.vis; el.outerHTML = k === 'pipe' ? pipeVis(+el.dataset.n || 70) : k === 'orb' ? orbVis() : retVis(); });
+  /* reuse a W1 feature visual anywhere: <div data-w1vis="pipe|orb|ret" data-n="200"> (feat2.js then runs it).
+     A unique attribute on purpose: W3 uses data-vis="0|1|2" for its own stage. */
+  const W1VIS = { pipe: (el) => pipeVis(+el.dataset.n || 70), orb: () => orbVis(), ret: () => retVis() };
+  document.querySelectorAll('[data-w1vis]').forEach((el) => { const f = W1VIS[el.dataset.w1vis]; if (f) el.outerHTML = f(el); });
 
   /* version switcher */
   const files = window.LP_VSW || [['v1-laser-dark.html', 'V1 Dark'], ['v2-laser-light.html', 'V2 Light'], ['v3-wires-light.html', 'V3 Wires'], ['v4-ace-neon.html', 'V4 Neon A'], ['index.html', 'Index']];

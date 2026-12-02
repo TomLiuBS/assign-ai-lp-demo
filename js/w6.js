@@ -1,5 +1,5 @@
 /* W6 — cinematic scroll page.
-   One fixed Striped Waves canvas sits behind the whole page. Zero-height marks (.w6m[data-wave])
+   One fixed Interference Ribbons canvas sits behind the whole page. Zero-height marks (.w6m[data-wave])
    pin a wave "state" to a point in the document; as the viewport centre moves between two marks the
    state is interpolated (and eased toward it frame by frame). Plus parallax, a pinned concept reveal,
    a stacked feature deck, a pinned counter scene and three coded visuals.
@@ -15,25 +15,26 @@
   html.classList.add('w6page');
   if (LP.reduced) html.classList.add('w6-flat');
 
-  /* ---------- the page wave ---------- */
+  /* ---------- the page wave: Interference Ribbons (js/interference-ribbons.js) ----------
+     One fixed ribbon behind the whole page; each mark (.w6m[data-wave]) pins a pose, and the pose is
+     interpolated between marks as the viewport centre moves (eased frame by frame). */
   const cv = document.createElement('canvas');
   cv.className = 'w6bg'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  const wave = LP.addWaves(cv, { preset: 2, angle: 0, density: 160, lineWidth: 14, dprCap: 1.25, host: document.body }, 'fv');
-  const BASE = StripedWaves.PRESETS[2];
-  /* angle: 38 ≈ diagonal, 84 ≈ horizontal, -6 ≈ upright (preset 2 tilt + theta) */
+  /* poses (height units, y up): fv diagonal · concept / data low horizon · ① upright left · ② horizontal band · ③ diagonal right */
   const S = {
-    fv:   { angle: 38, zoom: 1.00, posX: 0.10, posY: 0.00, lineWidth: 14, density: 160, falloff: 2.9, waveAmount: 0.197, spread: 0.15, twist: 0.39, waveScale: 2.48, op: 1 },
-    cIn:  { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.32, lineWidth: 10, density: 130, falloff: 0.9, waveAmount: 0.10, spread: 0.10, twist: 0.39, waveScale: 2.0, op: 1 },
-    cOut: { angle: 84, zoom: 0.92, posX: 0.00, posY: -0.24, lineWidth: 12, density: 160, falloff: 0.55, waveAmount: 0.14, spread: 0.34, twist: 0.2, waveScale: 1.8, op: 1 },
-    f1:   { angle: -6, zoom: 1.00, posX: -0.80, posY: 0.00, lineWidth: 16, density: 120, falloff: 1.1, waveAmount: 0.08, spread: 0.06, twist: 0.6, waveScale: 2.6, op: 1 },
-    f2:   { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.02, lineWidth: 12, density: 160, falloff: 0.6, waveAmount: 0.36, spread: 0.22, twist: 0.25, waveScale: 3.4, op: 1 },
-    f3:   { angle: 58, zoom: 1.05, posX: 0.30, posY: 0.02, lineWidth: 12, density: 160, falloff: 1.4, waveAmount: 0.16, spread: 0.55, twist: 1.0, waveScale: 2.2, op: 1 },
-    dIn:  { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.30, lineWidth: 8, density: 140, falloff: 0.25, waveAmount: 0.05, spread: 0.06, twist: 0.2, waveScale: 1.6, op: 1 },
-    dOut: { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.10, lineWidth: 10, density: 160, falloff: 0.22, waveAmount: 0.07, spread: 0.12, twist: 0.2, waveScale: 1.6, op: 1 },
-    rest: { angle: 84, zoom: 1.00, posX: 0.00, posY: -0.42, lineWidth: 8, density: 110, falloff: 0.5, waveAmount: 0.10, spread: 0.10, twist: 0.3, waveScale: 2.0, op: 0.35 }
+    fv:   { angle: 28, posX: 0.04, posY: -0.04, amplitude: 0.34, ribbonWidth: 0.27, twist: 1.3, waveLength: 1.25, wires: 96, glow: 0.5, op: 1 },
+    cIn:  { angle: -3, posX: 0.00, posY: -0.42, amplitude: 0.12, ribbonWidth: 0.15, twist: 1.0, waveLength: 1.6, wires: 72, glow: 0.4, op: 0.8 },
+    cOut: { angle: -2, posX: 0.00, posY: -0.37, amplitude: 0.16, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.85 },
+    f1:   { angle: 92, posX: -0.64, posY: 0.00, amplitude: 0.12, ribbonWidth: 0.20, twist: 1.6, waveLength: 1.0, wires: 88, glow: 0.5, op: 1 },
+    f2:   { angle: 4, posX: 0.00, posY: -0.04, amplitude: 0.30, ribbonWidth: 0.30, twist: 1.8, waveLength: 1.1, wires: 100, glow: 0.5, op: 1 },
+    f3:   { angle: 58, posX: 0.46, posY: 0.00, amplitude: 0.24, ribbonWidth: 0.26, twist: 1.4, waveLength: 1.0, wires: 96, glow: 0.5, op: 1 },
+    dIn:  { angle: -2, posX: 0.00, posY: -0.43, amplitude: 0.10, ribbonWidth: 0.16, twist: 1.1, waveLength: 1.6, wires: 72, glow: 0.4, op: 0.9 },
+    dOut: { angle: -2, posX: 0.00, posY: -0.36, amplitude: 0.14, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.9 },
+    rest: { angle: -2, posX: 0.00, posY: -0.44, amplitude: 0.10, ribbonWidth: 0.14, twist: 1.0, waveLength: 1.6, wires: 64, glow: 0.35, op: 0.35 }
   };
   const KEYS = Object.keys(S.fv);
+  const wave = LP.addWaves(cv, Object.assign({ host: document.body, clickPulse: false, lineWidth: 1.4, curl: 0.3, depth: 0.7, stripes: 1.8, speed: 0.55, spin: 0.3, dprCap: 1.5 }, S.fv), 'fv');
   /* ---------- layout cache: everything below is measured once (and on resize / font load / body
      resize), so the frame loop only reads scrollY and never forces a layout ---------- */
   const marks = () => qsa('.w6m').filter((m) => S[m.dataset.wave] && !(LP.sp() && m.dataset.sp === '0'));
@@ -81,12 +82,10 @@
     const l = ms[ms.length - 1]; return { s: S[l.n], label: l.n };
   }
   const cur = Object.assign({}, S.fv);
-  const DENSITY = 0.78;   /* fewer lines than the hero pages: this canvas is on screen the whole time */
   function applyWave(s) {
-    wave.dyn.angle = s.angle; wave.dyn.zoom = s.zoom;
-    wave.dyn.posX = s.posX - BASE.posX; wave.dyn.posY = s.posY - BASE.posY;
-    wave.o.lineWidth = s.lineWidth; wave.o.density = Math.round(s.density * DENSITY);
-    wave.o.params = { falloff: s.falloff, waveAmount: s.waveAmount, sideSpread: s.spread, twist: s.twist, waveScale: s.waveScale };
+    const o = wave.o;
+    o.angle = s.angle; o.posX = s.posX; o.posY = s.posY; o.amplitude = s.amplitude; o.ribbonWidth = s.ribbonWidth;
+    o.twist = s.twist; o.waveLength = s.waveLength; o.wires = Math.round(s.wires); o.glow = s.glow;
     setVar(cv, 'opacity', s.op.toFixed(2));
   }
 

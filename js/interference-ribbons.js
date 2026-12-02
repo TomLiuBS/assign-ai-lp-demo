@@ -11,7 +11,7 @@
    Glow mode (dark grounds) blends additively; ink mode (light grounds) blends normally with
    premultiplied alpha, so light pages get clean coloured lines instead of a grey wash.
 
-   Same surface as StripedWaves so the W-set Theme panel (js/wv.js) drives it unchanged:
+   Driven by the W-set Theme panel (js/wv.js, LP.addWaves) through:
    o.speedMul / densityMul / lineMul / hoverMul / paused / hoverGlowIntensity,
    setColors(colors, bg, ink, inkMix), render(now, still), dyn, plus pulse(x 0..1). */
 (function () {
