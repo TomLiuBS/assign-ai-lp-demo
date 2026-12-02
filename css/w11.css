@@ -104,7 +104,9 @@
 .w11n__lbl { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: .02em; color: var(--txt); transition: color .3s; }
 .w11n__num { display: flex; align-items: flex-end; gap: 4px; white-space: nowrap; }
 .w11n__num b { font: 500 86px/1.05 "Shippori Mincho B1", "Yu Mincho", serif; letter-spacing: 0; font-variant-numeric: lining-nums;
-  background: linear-gradient(to bottom, #D70C18 50%, #AB0400 50.01%, #BE0C08 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* Figma's two-tone split (top half = colour, lower half ~20% deeper, easing back to ~12%), driven by the theme accent */
+  background: linear-gradient(to bottom, var(--acc) 50%, color-mix(in oklab, var(--acc) 80%, #000) 50.01%, color-mix(in oklab, var(--acc) 89%, #000) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
 .w11n__num span { padding-bottom: 12px; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--txt); }
 .w11n__item.is-voice .w11n__lbl { color: var(--acc); }
 /* the customer voice is now a popover under the number (no card behind the figures) */
