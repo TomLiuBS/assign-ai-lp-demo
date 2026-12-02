@@ -10,7 +10,9 @@
 .w11c .w3c__flow { padding: clamp(36px, 6vh, 64px) 0 clamp(40px, 8vh, 80px) 52px; }
 .w11c .w3c__s { font-size: 22px; line-height: 1.9; letter-spacing: .04em; margin-bottom: clamp(44px, 8vh, 80px); }
 .w11c .w3c__s:last-child { margin-bottom: 0; }
-.w11c .w3c__s::before { left: -57px; top: .62em; width: 10px; height: 10px; }
+.w11c .w3c__s::before { left: -56px; top: .62em; width: 10px; height: 10px; }   /* centred on the 2px rail */
+.w11c .w3c__rail { background: color-mix(in srgb, var(--acc) 22%, transparent); }   /* track in a see-through theme colour, not grey */
+.w11c .w3c__s:not(.is-on)::before { border-color: color-mix(in srgb, var(--acc) 45%, var(--bg)); }
 .is-static .w11c .w3c__flow { padding: 8px 0 0 52px; }
 .is-static .w11c .w3c__s { margin-bottom: 40px; }
 
@@ -76,7 +78,7 @@
   .w11c .w3c__h { font-size: 26px; }
   .w11c .w3c__flow { margin-top: 44px; padding: 0 0 0 30px; }
   .w11c .w3c__s { font-size: 17px; margin-bottom: 30px; }
-  .w11c .w3c__s::before { left: -35px; }
+  .w11c .w3c__s::before { left: -34px; }
   .w11page .w6card { height: auto; min-height: 0; grid-template-columns: 1fr; }   /* beat the desktop 448px column */
   .w11page .w6card__txt { padding: 22px 16px 22px; }
   .w11page .w6card__vis { padding: 12px 0; }

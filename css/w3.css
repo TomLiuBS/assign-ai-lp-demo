@@ -23,6 +23,7 @@
 .w3c__s:last-child { margin-bottom: 0; }
 .w3c__s::before { content: ""; position: absolute; left: -61px; top: .55em; width: 12px; height: 12px; border-radius: 3px; background: var(--bg); border: 1.5px solid var(--ln-strong); transition: background .3s, border-color .3s, transform .4s var(--ease); }
 .w3c__s.is-on::before { background: var(--acc); border-color: var(--acc); transform: rotate(45deg); }
+.w3c__s::before { translate: calc((var(--k) - 1) * 10px) 0; }   /* cancel the sentence's slide-in so the bullet stays on the rail */
 .is-static .w3c__s, .w3c.is-flat .w3c__s { --k: 1; }
 .is-static .w3c__flow { padding: 8px 0 0 56px; }
 .is-static .w3c__s { margin-bottom: 64px; }
