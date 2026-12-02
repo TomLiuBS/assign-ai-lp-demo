@@ -29,7 +29,8 @@
 .w11page .w6card__ttl { margin-top: 14px; font-size: 23px; line-height: 1.6; }
 .w11page .w6card__body { margin-top: 14px; font-size: 13.5px; line-height: 1.95; color: var(--txt-2); font-weight: 500; }
 .w11page .w6card__body p + p { margin-top: .85em; }
-.w11page .w6card__px { width: min(100%, 660px); }
+.w11page .w6card__px { width: auto; }
+.w11page .w6card__px .stage-wrap { width: calc(var(--sw) * var(--s, 1) * 1px); }   /* sized by w11.js fitStages → the panel centres it */
 
 /* ② board: leave room for the data-integration strip */
 .w11page .w4v--nb .w4board { bottom: 86px; }
@@ -78,7 +79,7 @@
   .w11c .w3c__s::before { left: -35px; }
   .w11page .w6card { height: auto; min-height: 0; grid-template-columns: 1fr; }   /* beat the desktop 448px column */
   .w11page .w6card__txt { padding: 22px 16px 22px; }
-  .w11page .w6card__px { width: 100%; }
+  .w11page .w6card__vis { padding: 12px 0; }
   .w11page .w6card__num { font-size: 56px; }
   .w11page .w6card__ttl { font-size: 19px; }
   .w11page .w6card__ttl br { display: none; }
@@ -108,6 +109,7 @@
   background: linear-gradient(to bottom, var(--acc) 50%, color-mix(in oklab, var(--acc) 80%, #000) 50.01%, color-mix(in oklab, var(--acc) 89%, #000) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
 .w11n__num span { padding-bottom: 12px; font-size: 18px; font-weight: 700; line-height: 1.2; color: var(--txt); }
+.w11n__item.is-voice { background: none; }   /* no tint behind the figures; only the label turns accent */
 .w11n__item.is-voice .w11n__lbl { color: var(--acc); }
 /* the customer voice is now a popover under the number (no card behind the figures) */
 .w11n__item .w11voice { left: 0; right: auto; bottom: auto; top: calc(100% + 16px); width: min(100%, 340px); z-index: 5; border-radius: calc(14px * var(--rs, 1)); }

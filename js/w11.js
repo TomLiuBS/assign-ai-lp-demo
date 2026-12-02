@@ -220,4 +220,20 @@
   });
   /* stats reveal (W1 behaviour: the accent line draws in) */
   stats.forEach((s) => { if (LP.reduced) s.classList.add('is-in'); else LP.onVisible(s, (v) => { if (v) s.classList.add('is-in'); }, { threshold: 0.3 }); });
+
+  /* ---------- feature visuals: fit each fixed-size stage to its card and centre it ----------
+     lp.js only ever scales stages DOWN (max 1) and leaves them at the left of the box, so a narrow
+     stage (③ is 520px wide) sat small and off to the left in the ~720×630 panel. On desktop, scale each
+     stage to the panel (keeping a 36px margin, both axes, capped at 1.3×); the stage-wrap takes the
+     scaled width so the panel's grid centres it. This listener is added after lp.js's, so it wins on resize. */
+  const fitStages = () => {
+    qsa('.w6card').forEach((card) => {
+      const vis = qs('.w6card__vis', card), wrap = vis && qs('.stage-wrap', vis);
+      if (!wrap) return;
+      const cs = getComputedStyle(wrap), sw = parseFloat(cs.getPropertyValue('--sw')) || 600, sh = parseFloat(cs.getPropertyValue('--sh')) || 400;
+      const sc = LP.sp() ? Math.min(1, (vis.clientWidth - 12) / sw) : Math.min((vis.clientWidth - 72) / sw, (vis.clientHeight - 72) / sh, 1.3);
+      wrap.style.setProperty('--s', Math.max(0.3, sc).toFixed(4));
+    });
+  };
+  fitStages(); addEventListener('resize', fitStages); addEventListener('load', fitStages);
 })();

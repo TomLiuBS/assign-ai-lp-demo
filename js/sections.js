@@ -333,8 +333,7 @@
       g += `<g class="slab" data-i="${i}"><ellipse class="slab__glow" cx="${X}" cy="${y + 22}" rx="66" ry="22"/>
         <g class="slab__body"><polygon class="sl" points="${X - 48},${y} ${X},${y + 24} ${X},${y + 34} ${X - 48},${y + 10}"/>
         <polygon class="sr" points="${X},${y + 24} ${X + 48},${y} ${X + 48},${y + 10} ${X},${y + 34}"/>
-        <polygon class="st" points="${X},${y - 24} ${X + 48},${y} ${X},${y + 24} ${X - 48},${y}"/>
-        <path class="sh" d="M${X - 30} ${y - 1} L${X} ${y - 16} L${X + 30} ${y - 1}"/></g></g>`;
+        <polygon class="st" points="${X},${y - 24} ${X + 48},${y} ${X},${y + 24} ${X - 48},${y}"/></g></g>`;
     });
     const labels = steps.map((st, i) => `<li class="pstep" data-i="${i}" style="top:${ys[i] - 21}px"><span class="pstep__ic">${ICON[st[2]]}</span><span class="pstep__t"><b>${st[0]}</b><small>${st[1]}</small></span><span class="pstate"><i></i><em>待機</em></span></li>`).join('');
     /* releases per month: a clear rising trend with some month-to-month variation (not 14 near-equal bars) */

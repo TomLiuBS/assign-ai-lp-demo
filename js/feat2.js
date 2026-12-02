@@ -24,12 +24,13 @@
     const set = (i, state) => {
       slabs[i].classList.remove('is-on', 'is-done'); steps[i].classList.remove('is-on', 'is-done');
       if (state) { slabs[i].classList.add('is-' + state); steps[i].classList.add('is-' + state); }
+      if (state === 'on' && rel) rel.style.setProperty('--rk', (i / (slabs.length - 1)).toFixed(3));   /* release card turns toward the running step */
       const em = qs('em', steps[i]); em.textContent = state === 'on' ? '生成中' : state === 'done' ? '完了' : '待機';
       em.classList.toggle('shimmer', state === 'on');
       log.forEach((l) => { if (+l.dataset.l === i) l.classList.toggle('is-on', state === 'done'); });
     };
     const beam = (i, on) => { if (beams[i]) beams[i].classList.toggle('is-on', on); };
-    const reset = () => { slabs.forEach((_, i) => set(i, null)); beams.forEach((b) => b.classList.remove('is-on')); rel.classList.remove('is-on'); pass.textContent = 0; };
+    const reset = () => { slabs.forEach((_, i) => set(i, null)); beams.forEach((b) => b.classList.remove('is-on')); rel.classList.remove('is-on'); rel.style.setProperty('--rk', 0); pass.textContent = 0; };
     async function run(from) {
       const g = ++gen; reset();
       for (let i = 0; i < from; i++) set(i, 'done');

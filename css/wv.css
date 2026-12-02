@@ -189,21 +189,20 @@ html.wv-page, .wv-page body { transition: background .4s; }
 .slab { transition: transform .7s var(--ease); }
 .slab__body { transition: transform .7s var(--ease); }
 .slab__glow { fill: url(#slabGlow); opacity: 0; transition: opacity .6s; }
-.slab polygon { stroke-width: 1; stroke-linejoin: round; transition: fill .5s var(--ease), stroke .5s; }
+.slab polygon { stroke-width: 1; stroke-linejoin: round; shape-rendering: geometricPrecision; transition: fill .5s var(--ease), stroke .5s; }
 .slab .st { fill: var(--panel); stroke: var(--ln-strong); }
 .slab .sl { fill: var(--panel-3); stroke: var(--ln-strong); }
 .slab .sr { fill: var(--panel-2); stroke: var(--ln-strong); }
-.slab .sh { fill: none; stroke: rgba(255,255,255,.7); stroke-width: 1; opacity: 0; transition: opacity .5s; }
 .t-dark .slab .st { fill: #23262C; } .t-dark .slab .sl { fill: #121418; } .t-dark .slab .sr { fill: #191C21; }
-.slab.is-done .st { fill: color-mix(in srgb, var(--acc) 26%, var(--panel)); stroke: color-mix(in srgb, var(--acc) 45%, transparent); }
+.slab.is-done .st { fill: color-mix(in srgb, var(--acc) 22%, var(--panel)); }
+.slab.is-done polygon { stroke: color-mix(in srgb, var(--acc) 48%, var(--panel)); }
 .slab.is-done .sl { fill: color-mix(in srgb, var(--acc) 34%, var(--panel-3)); }
 .slab.is-done .sr { fill: color-mix(in srgb, var(--acc) 22%, var(--panel-2)); }
 .slab.is-on .slab__body { transform: translateY(-9px); }
 .slab.is-on .slab__glow { opacity: 1; }
 .slab.is-on .st { fill: var(--acc); stroke: var(--acc); }
-.slab.is-on .sl { fill: color-mix(in srgb, var(--acc) 60%, #000); stroke: var(--acc); }
-.slab.is-on .sr { fill: color-mix(in srgb, var(--acc) 78%, #000); stroke: var(--acc); }
-.slab.is-on .sh { opacity: .55; }
+.slab.is-on .sl { fill: color-mix(in srgb, var(--acc) 60%, #000); stroke: color-mix(in srgb, var(--acc) 60%, #000); }
+.slab.is-on .sr { fill: color-mix(in srgb, var(--acc) 78%, #000); stroke: color-mix(in srgb, var(--acc) 78%, #000); }
 .plink { fill: none; stroke: var(--ln-strong); stroke-width: 1.2; }
 .plink__beam { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .35 1; stroke-dashoffset: 1.35; opacity: 0; }
 .plink__beam.is-on { opacity: 1; animation: beam 1s var(--ease) infinite; }
@@ -217,7 +216,8 @@ html.wv-page, .wv-page body { transition: background .4s; }
 .pstep__ic { flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 5px; border-radius: 7px; background: var(--panel-2); color: var(--txt-2); transition: background .4s, color .4s; }
 .pstep.is-on .pstep__ic { background: var(--acc); color: var(--on-acc); }
 .pstep.is-done .pstep__ic { color: var(--acc); }
-.pstep__t { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.pstep__t { flex: 1; min-width: 0; display: grid; align-content: center; gap: 3px; }
+.pstep__t b, .pstep__t small { line-height: 1.3; }
 .pstep__t b { font-size: 12px; font-weight: 700; color: var(--txt); letter-spacing: .02em; }
 .pstep__t small { font-size: 9.5px; color: var(--txt-3); font-weight: 500; white-space: nowrap; }
 .pstate { display: inline-flex; align-items: center; gap: 5px; font: 500 9.5px/1 var(--ff-jp); color: var(--txt-3); }
@@ -230,7 +230,9 @@ html.wv-page, .wv-page body { transition: background .4s; }
 .pstep.is-done .pstate i::after { content: ""; position: absolute; left: 3.6px; top: 4px; width: 5.5px; height: 3px; border-left: 1.5px solid var(--on-acc); border-bottom: 1.5px solid var(--on-acc); transform: rotate(-45deg); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .pipe__rel { position: absolute; right: 16px; top: 66px; width: 148px; padding: 17px 16px 17px; border-radius: 14px; background: var(--panel); border: 1px solid var(--ln); box-shadow: var(--shadow-lg);
-  transform: perspective(700px) rotateY(-14deg) rotateX(4deg) translateZ(0); transform-origin: right center; transition: border-color .5s, box-shadow .5s; }
+  --rk: 0; transform: perspective(700px) rotateY(-14deg) rotateX(calc(8deg - var(--rk) * 15deg)) translateY(calc((var(--rk) - .5) * 18px)) translateZ(0);
+  transform-origin: right center; transition: border-color .5s, box-shadow .5s, transform 1s var(--ease); }
+.pipe__rel.is-on { transform: perspective(700px) rotateY(-4deg) rotateX(0deg) translateY(0) translateZ(0); }
 .pipe__rel::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -10px; height: 18px; border-radius: 50%; z-index: -1;
   background: linear-gradient(90deg, var(--acc-2), var(--acc), var(--acc-tint)); filter: blur(14px); opacity: .0; transition: opacity .6s; }
 .pipe__rel.is-on { border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
