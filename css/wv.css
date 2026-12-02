@@ -233,10 +233,10 @@ html.wv-page, .wv-page body { transition: background .4s; }
   --rk: 0; transform: perspective(700px) rotateY(-14deg) rotateX(calc(8deg - var(--rk) * 15deg)) translateY(calc((var(--rk) - .5) * 18px)) translateZ(0);
   transform-origin: right center; transition: border-color .5s, box-shadow .5s, transform 1s var(--ease); }
 .pipe__rel.is-on { transform: perspective(700px) rotateY(-4deg) rotateX(0deg) translateY(0) translateZ(0); }
-.pipe__rel::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -10px; height: 18px; border-radius: 50%; z-index: -1;
-  background: linear-gradient(90deg, var(--acc-2), var(--acc), var(--acc-tint)); filter: blur(14px); opacity: .0; transition: opacity .6s; }
-.pipe__rel.is-on { border-color: color-mix(in srgb, var(--acc) 50%, transparent); }
-.pipe__rel.is-on::after { opacity: .55; }
+/* release glow as a coloured shadow: a z-index −1 pseudo inside the turned (transformed) card painted over the card's own
+   background, so the blob showed through the bottom of the card instead of behind it */
+.pipe__rel.is-on { border-color: color-mix(in srgb, var(--acc) 50%, transparent);
+  box-shadow: var(--shadow-lg), 0 22px 36px -14px color-mix(in srgb, var(--acc) 42%, transparent); }
 .pipe__relh { display: grid; gap: 8px; justify-items: start; font: 500 9px/1 var(--ff-en); letter-spacing: .14em; color: var(--txt-3); }
 .pipe__relh span { display: inline-flex; align-items: center; gap: 5px; }
 .pipe__relh svg { width: 12px; height: 12px; }
