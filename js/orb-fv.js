@@ -1,6 +1,6 @@
 /* Mount a blade orb (v4-orb/blades.js) in a W-set page FV and keep it in step with the Theme panel:
    palette → blade gradient + ground, light/dark → rebuild (already formed) with the right material. */
-import { createBlades } from '../v4-orb/blades.js?v=20261202204042';
+import { createBlades } from '../v4-orb/blades.js?v=20261202204335';
 
 export function mountOrb({ host, fv, opts, onMake }) {
   const LP = window.LP;
