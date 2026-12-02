@@ -103,7 +103,7 @@
 .w11n__div { flex: none; align-self: stretch; width: 1px; min-height: 160px; background: var(--ln); }
 .w11n__lbl { font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: .02em; color: var(--txt); transition: color .3s; }
 .w11n__num { display: flex; align-items: flex-end; gap: 4px; white-space: nowrap; }
-.w11n__num b { font: 500 86px/1.05 "Shippori Mincho B1", "Yu Mincho", serif; letter-spacing: 0; font-variant-numeric: lining-nums;
+.w11n__num b { font: 400 86px/1.05 "Shippori Mincho B1", "Yu Mincho", serif; letter-spacing: 0; font-variant-numeric: lining-nums;
   /* Figma's two-tone split (top half = colour, lower half ~20% deeper, easing back to ~12%), driven by the theme accent */
   background: linear-gradient(to bottom, var(--acc) 50%, color-mix(in oklab, var(--acc) 80%, #000) 50.01%, color-mix(in oklab, var(--acc) 89%, #000) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
