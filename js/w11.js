@@ -185,7 +185,9 @@
   if (document.fonts) document.fonts.ready.then(remeasure);
   if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
   measure();
-  if (LP.reduced) { still(); addEventListener('resize', still); addEventListener('scroll', () => ground(scrollY), { passive: true }); } else requestAnimationFrame(frame);
+  /* ?static (full-page stills): the wave takes each section's pose at the current scroll, without animating */
+  const stillPose = () => { if (html.classList.contains('is-static')) { applyWave(stateAt(scrollY + L.vh * 0.5).s); wave.render(performance.now(), true); } };
+  if (LP.reduced) { still(); addEventListener('resize', still); addEventListener('scroll', () => { ground(scrollY); stillPose(); }, { passive: true }); } else requestAnimationFrame(frame);
   cards.forEach((c) => LP.borderGlow(c, { sweepOnView: true, pad: 44 }));
 
   /* =========================================================
