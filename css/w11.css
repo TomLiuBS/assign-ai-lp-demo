@@ -40,6 +40,15 @@
 
 /* ② board: leave room for the data-integration strip */
 .w11page .w4v--nb .w4board { bottom: 86px; }
+/* ② layout on a 660×470 stage: chat 20–266 | 20px gap | board 286–644 (three ~114px columns), board top level with the
+   audio pill (48), even 14px rhythm between the chat bubbles, and phrase-aware wrapping in the narrow needs cards */
+.w11page .w4v--nb .w4bub { width: 232px; }
+.w11page .w4v--nb .w4bub--c { left: 34px; }
+.w11page .w4v--nb .w4bub[data-b="1"] { top: 191px; }   /* pill 48–78 · 14 · bubble 92–177 · 14 · 191–278 · 14 · 292–359 */
+.w11page .w4v--nb .w4bub[data-b="2"] { top: 292px; }
+.w11page .w4v--nb .w4board { left: 286px; top: 48px; }
+.w11page .w4v--nb .w4nc { min-width: 0; }   /* a long title wraps instead of pushing the card past its column */
+.w11page .w4v--nb .w4nc b, .w11page .w4v--nb .w4nc small, .w11page .w4v--nb .w4bub p { word-break: auto-phrase; text-wrap: balance; }
 .w11src { position: absolute; left: 20px; right: 16px; bottom: 16px; height: 56px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px;
   padding: 0 12px 0 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--ln); transition: border-color .5s, box-shadow .5s; }
 .w11src.is-done { border-color: color-mix(in srgb, var(--acc) 55%, var(--ln)); box-shadow: 0 10px 26px color-mix(in srgb, var(--acc) 14%, transparent); }
