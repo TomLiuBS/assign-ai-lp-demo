@@ -38,6 +38,7 @@
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const markY = (m) => docTop(m) + (+m.dataset.off || 0);
   const L = { ms: [], vh: innerHeight, hdr: 80, deck: null, px: [], imgs: [] };
+  const G = { base: null, t: -1 };   /* page ground fade (see ground()) */
   const pxEls = qsa('[data-px]'), imgs = qsa('.oc__img');
   const cards = qsa('.w6card');
   const sents = qsa('.w3c__s'), cflow = qs('.w3c__flow'), concept = qs('.w11c');
@@ -52,7 +53,8 @@
     }
     L.px = pxEls.map((el) => { const p = el.offsetParent || el.parentElement; return { el, k: +el.dataset.px, c: docTop(p) + p.offsetHeight / 2 }; });
     L.imgs = imgs.map((b) => ({ img: b.querySelector('img'), c: docTop(b) + b.offsetHeight / 2 }));
-    dirty = true;
+    const news = qs('#news'); L.g1 = news ? Math.max(1, docTop(news) - L.vh * 0.7) : 1;   /* white once お知らせ is ~30% into view */
+    G.t = -1; dirty = true;
   }
   const memo = new WeakMap();
   const setVar = (el, k, v) => { let m = memo.get(el); if (!m) memo.set(el, (m = {})); if (m[k] !== v) { m[k] = v; el.style.setProperty(k, v); } };
@@ -84,6 +86,25 @@
     L.px.forEach((p) => setVar(p.el, 'transform', `translate3d(0, ${(-(p.c - mid) * p.k).toFixed(1)}px, 0)`));
     L.imgs.forEach((p) => setVar(p.img, '--py', (-(p.c - mid) * 0.08).toFixed(1) + 'px'));
   }
+
+  /* ---------- ground: the light theme tint fades to white on the way down, white from お知らせ ----------
+     The page wave is an opaque fixed canvas that clears to the ground colour, so both its clear colour and --wv-bg
+     (body, scrims, card dimmers) follow. Dark mode keeps its ground. */
+  function groundBase() {
+    const h = LP.pal().bg;
+    G.base = html.classList.contains('mode-light') ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null; G.t = -1;
+  }
+  function ground(y) {
+    if (!G.base) return;
+    const t = clamp(y / (L.g1 || 1));
+    if (Math.abs(t - G.t) < 0.002) return; G.t = t;
+    const c = G.base.map((v) => Math.round(v + (255 - v) * t));
+    html.style.setProperty('--wv-bg', '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''));
+    wave.bg = c.map((v) => v / 255);
+    if (LP.reduced) wave.render(performance.now(), true);
+  }
+  document.addEventListener('lp:theme', () => { groundBase(); ground(scrollY); });
+  groundBase();
 
   /* ---------- concept (W3): each sentence lights up as it reaches the reading line ---------- */
   function conceptScroll() {
@@ -155,16 +176,16 @@
     KEYS.forEach((k) => { const d = st.s[k] - cur[k]; if (Math.abs(d) > 1e-4) settling = true; cur[k] += d * kk; });
     if (settling) applyWave(cur);
     if (st.label !== label) { label = st.label; html.dataset.wave = label; }
-    if (y !== lastY || dirty) { lastY = y; dirty = false; conceptScroll(); deck(y); parallax(y); }
+    if (y !== lastY || dirty) { lastY = y; dirty = false; conceptScroll(); deck(y); parallax(y); ground(y); }
     requestAnimationFrame(frame);
   }
-  function still() { measure(); Object.assign(cur, S.fv); applyWave(cur); wave.render(performance.now(), true); conceptScroll(); deck(scrollY); }
+  function still() { measure(); Object.assign(cur, S.fv); applyWave(cur); wave.render(performance.now(), true); conceptScroll(); deck(scrollY); ground(scrollY); }
   let mq = 0; const remeasure = () => { cancelAnimationFrame(mq); mq = requestAnimationFrame(measure); };
   addEventListener('resize', remeasure); addEventListener('load', remeasure);
   if (document.fonts) document.fonts.ready.then(remeasure);
   if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
   measure();
-  if (LP.reduced) { still(); addEventListener('resize', still); } else requestAnimationFrame(frame);
+  if (LP.reduced) { still(); addEventListener('resize', still); addEventListener('scroll', () => ground(scrollY), { passive: true }); } else requestAnimationFrame(frame);
   cards.forEach((c) => LP.borderGlow(c, { sweepOnView: true, pad: 44 }));
 
   /* =========================================================
