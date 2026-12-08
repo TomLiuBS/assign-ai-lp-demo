@@ -47,7 +47,8 @@
     L.ms = marks().map((m) => ({ y: markY(m), n: m.dataset.wave })).sort((x, y) => x.y - y.y);
     if (cards.length) {
       const deckEl = qs('.w6f__deck'), cs = getComputedStyle(cards[0]);
-      const H = cards[0].offsetHeight, M = parseFloat(cs.marginBottom) || 0;
+      /* card gap: margins collapse, so it is the larger of 01's bottom and 02's top margin (W11 desktop uses margin-top) */
+      const H = cards[0].offsetHeight, M = Math.max(parseFloat(cs.marginBottom) || 0, cards[1] ? parseFloat(getComputedStyle(cards[1]).marginTop) || 0 : 0);
       const first = docTop(deckEl) + (parseFloat(getComputedStyle(deckEl).paddingTop) || 0);
       L.deck = { H, nat: cards.map((_, j) => first + j * (H + M)) };
     }

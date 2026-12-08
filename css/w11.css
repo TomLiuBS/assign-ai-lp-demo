@@ -36,6 +36,18 @@
    draw the slanted SVG edges without anti-aliasing (saw-tooth "striped" slab sides). W11 has no cursor tilt. */
 .w11page .tiltable { transform: none; transform-style: flat; }
 @media (min-width: 961px) { .w11page .w6card { transform: scale(calc(1 - var(--q) * .05)); } }
+/* same motion for 01→02 and 02→03. W6 spaced the cards with a 38vh margin-bottom, but a sticky card must keep its
+   margin box inside the deck, so 01/02 were pushed off while 03 was still ~350px short, and 03 (margin 0, last)
+   never stuck at all. Gap now comes from margin-top (collapses with the small bottom margins); each card's bottom
+   margin = the stack step left below it, so all three release together; the deck's ::after is 03's hold, the same
+   length 02 holds before 03 starts to cover it. The .w6m after a card carries the gap too, so the wave marks
+   stay where they were. */
+@media (min-width: 961px) {
+  .w11page:not(.w6-flat) .w6card { margin-bottom: calc((2 - var(--n)) * 20px); }
+  .w11page:not(.w6-flat) .w6card:not(:first-of-type),
+  .w11page:not(.w6-flat) .w6card + .w6m--flow { margin-top: 38vh; }
+  .w11page:not(.w6-flat) .w6f__deck::after { content: ""; display: block; height: calc(38vh - 20px); }
+}
 .w11page .w6card__px .stage-wrap { width: calc(var(--sw) * var(--s, 1) * 1px); }   /* sized by w11.js fitStages → the panel centres it */
 
 /* ② board: leave room for the data-integration strip */
