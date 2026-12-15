@@ -1,29 +1,35 @@
-/* W11 scroll-transition versions (2026-12-15), loaded by v3-w11-tx.html after w11.js.
-   ?tx=none|stack|drum|slash|focus|field|shutter. The W11 layout is untouched: a version only changes how each
-   section arrives and leaves while scrolling. T5 / T6 load three.js from the same CDN as W7–W10.
-   w11.js adds html.tx-measure around its own measuring, and so does this file, so transforms / sticky never
-   leak into the measured layout. ?static and prefers-reduced-motion show the page without transitions. */
+/* W11 scroll-transition versions, round 2 (2026-12-15). Loaded by v3-w11-tx.html after w11.js; ?tx=flip|chapter|warp|ribbon|line|cascade|none.
+   Every section boundary FV→concept→features→data→outreach→news becomes a scene change: the outgoing section is pinned (sticky),
+   a runway spacer adds scroll length, and the incoming section is held at the top of the screen (counter-translated) while the
+   version's effect plays with progress p 0→1. At p = 1 the incoming section is exactly where normal scrolling puts it, so the page
+   simply continues. X3 / X4 use three.js (same CDN as W7–W10). w11.js and this file measure with html.tx-measure (no sticky,
+   transforms or clips). ?static and prefers-reduced-motion show the page without transitions. */
 (function () {
   const LP = window.LP, qs = LP.qs, qsa = LP.qsa, html = document.documentElement;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const eo = (t) => 1 - Math.pow(1 - t, 3);
+  const ei = (t) => t * t * t;
+  const f = (v, d = 2) => v.toFixed(d);
   const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
   const SLANT = 0.387, RAD21 = (21 * Math.PI) / 180;   /* brand diagonal: the slash of the A, 21° from vertical */
 
   const MODES = {
-    none:    ['T0', 'Off', 'W11 のまま（通常のスクロール）'],
-    stack:   ['T1', 'Stack', '次のセクションが前のセクションの上に重なり、前のセクションは奥へ沈む'],
-    drum:    ['T2', 'Drum', 'ページが大きな円筒に巻かれたように、画面の上下で内容が奥へ傾く'],
-    slash:   ['T3', 'Slash', '次のセクションが 21° のスラッシュの窓から開き、前のセクションはゆっくり残る'],
-    focus:   ['T4', 'Focus', '画面の中央だけにピントが合い、上下の端の内容はぼけて奥へ下がる'],
-    field:   ['T5', 'Depth field 3D', 'three.js：背景の細い 21° の線の空間をスクロールで前進し、セクションの境目でフレームをくぐる'],
-    shutter: ['T6', 'Shutter 3D', 'three.js：セクションの境目で 21° の羽根が回転し、ルーバーのように一度閉じて開く']
+    none:    ['X0', 'Off', 'W11 のまま（通常のスクロール）', 0],
+    flip:    ['X1', 'Flip', 'セクションがカレンダーのページのように手前へめくれ上がり、下から次のセクションが起き上がる', 0.35],
+    chapter: ['X2', 'Chapter', 'ネイビーのパネルが 21° で画面を横切り、章扉（番号・英字・見出し）を見せてから次のセクションを開く', 0.95],
+    warp:    ['X3', 'Warp 3D', 'three.js：奥行きのある通路を一気に進む。前のセクションは手前へ抜け、次のセクションが奥から近づく', 0.5],
+    ribbon:  ['X4', 'Ribbon 3D', 'three.js：FV のリボンがねじれながら 21° で画面を横切り、通ったあとに次のセクションが現れる', 0.45],
+    line:    ['X5', 'Line', 'カメラが引いてセクションがカードになり、21° の赤い線に沿って次のセクションへ進む（キャリアを点ではなく線で支える）', 0.65],
+    cascade: ['X6', 'Cascade', '前のセクションの要素が順に奥へ抜け、次のセクションの要素が下から順に組み上がる', 0.5]
   };
   const q = new URLSearchParams(location.search);
-  const mode = MODES[q.get('tx')] ? q.get('tx') : window.W11_TX || 'stack';
+  const mode = MODES[q.get('tx')] ? q.get('tx') : window.W11_TX || 'flip';
   html.dataset.tx = mode;
 
-  /* demo bar: the T links keep the current theme params and mark the open version; a caption names it */
+  /* demo bar: the X links keep the current theme params and mark the open version; a caption names it */
   qsa('.vsw a').forEach((a) => {
     const u = new URL(a.getAttribute('href'), location.href), t = u.searchParams.get('tx');
     if (!t) return;
@@ -40,23 +46,74 @@
 
   if (LP.reduced || mode === 'none') return;
 
-  const secs = qsa('body > section, body > footer');
-  const S = { vh: innerHeight, vw: innerWidth, tops: [], hs: [], docH: 1 };
-  let impl = null, dirty = true, lastY = -1;
+  /* ---------- scene chain ---------- */
+  const chain = ['fv', 'concept', 'features', 'data', 'outreach', 'news'].map((id) => document.getElementById(id)).filter(Boolean);
+  const hdrEl = qs('.hdr');
+  const S = { vh: innerHeight, vw: innerWidth, hdr: 80, docH: 1 };
+  const B = [];
+  chain.forEach((s, n) => {
+    s.classList.add('tx-sec');
+    s.style.setProperty('--txg', n % 2 ? 'var(--bg)' : 'color-mix(in srgb, var(--acc) 5%, var(--bg-2))');   /* alternating grounds */
+    s.dataset.txz = 2 + n * 2; s.style.zIndex = s.dataset.txz;
+    const v = document.createElement('i'); v.className = 'tx-veil'; v.setAttribute('aria-hidden', 'true'); s.appendChild(v);
+    if (n) {
+      const run = document.createElement('div'); run.className = 'tx-run'; run.setAttribute('aria-hidden', 'true');
+      s.before(run);
+      chain[n - 1].classList.add('tx-pin');
+      B.push({ o: chain[n - 1], i: s, run, k: n - 1, st: 0 });
+    }
+  });
+  const RUN = MODES[mode][3];
+  const docTop = (el) => el.getBoundingClientRect().top + scrollY;
+  const PROPS = ['transform', 'transformOrigin', 'opacity', 'clipPath', 'filter', 'borderRadius', 'boxShadow', 'pointerEvents', 'backfaceVisibility'];
+  function reset(el) {
+    PROPS.forEach((k) => { el.style[k] = ''; });
+    el.style.setProperty('--veil', '0'); el.style.zIndex = el.dataset.txz || '';
+    el.classList.remove('tx-o', 'tx-i');
+  }
 
+  let impl = null, dirty = true, lastY = -1;
   function measure() {
     html.classList.add('tx-measure');
-    S.vh = innerHeight; S.vw = innerWidth;
-    S.tops = secs.map((s) => s.getBoundingClientRect().top + scrollY);
-    S.hs = secs.map((s) => s.offsetHeight);
-    S.docH = document.documentElement.scrollHeight;
+    S.vh = innerHeight; S.vw = innerWidth; S.hdr = hdrEl ? hdrEl.offsetHeight : 0;
+    const r = Math.round(RUN * S.vh * (LP.sp() ? 0.8 : 1));
+    B.forEach((b) => { b.run.style.height = r + 'px'; });
+    B.forEach((b) => {
+      b.oh = b.o.offsetHeight; b.ot = docTop(b.o); b.it = docTop(b.i); b.ih = b.i.offsetHeight;
+      b.topS = Math.min(S.hdr, S.vh - b.oh);   /* the outgoing section pins when its bottom meets the screen (or under the header) */
+      b.y0 = b.ot - b.topS; b.y1 = b.it - S.hdr; b.D = Math.max(1, b.y1 - b.y0);
+      b.o.style.top = b.topS + 'px';
+    });
+    S.docH = html.scrollHeight;
     if (impl && impl.measure) impl.measure();
     html.classList.remove('tx-measure');
+    B.forEach((b) => { if (b.st === 1) b.st = -1; });   /* re-run active scenes with the new numbers */
     dirty = true;
+  }
+
+  function update(y, t) {
+    const next = B.map((b) => { const p = (y - b.y0) / b.D; return { b, p, st: p <= 0 ? 0 : p >= 1 ? 2 : 1 }; });
+    /* first close scenes that stopped running (a scene shares a section with its neighbour), then run the active ones */
+    next.forEach(({ b, st }) => {
+      if (b.st !== st && (b.st === 1 || b.st === -1)) { reset(b.o); reset(b.i); if (impl.end) impl.end(b); }
+    });
+    next.forEach(({ b, p, st }) => {
+      if (st !== 1) { b.st = st; return; }
+      if (b.st !== 1) { reset(b.o); reset(b.i); b.hideI = false; b.o.classList.add('tx-o'); b.i.classList.add('tx-i'); if (impl.start) impl.start(b, y); b.st = 1; }
+      b.pin = S.hdr - (b.it - y);   /* holds the incoming section with its top under the header */
+      b.p = p;
+      impl.run(b, p, t);
+    });
+    /* sections that have been covered are not painted; a version can also keep the incoming one hidden for a while (b.hideI).
+       One pass for all, since a section is the incoming one of a scene and the outgoing one of the next */
+    const hide = new Set();
+    B.forEach((b) => { if (b.st === 2) hide.add(b.o); if (b.st === 1 && b.hideI) hide.add(b.i); });
+    chain.forEach((s) => { s.style.visibility = hide.has(s) ? 'hidden' : ''; });
+    if (impl.frame) impl.frame(y, t, B.find((b) => b.st === 1) || null);
   }
   function loop(t) {
     const y = scrollY;
-    if (impl && (y !== lastY || dirty || impl.always)) { lastY = y; dirty = false; impl.update(y, t); }
+    if (impl && (y !== lastY || dirty || (impl.always && impl.always()))) { lastY = y; dirty = false; update(y, t); }
     requestAnimationFrame(loop);
   }
   function start(m) {
@@ -64,266 +121,337 @@
     let rq = 0; const re = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(measure); };
     addEventListener('resize', re); addEventListener('load', re);
     if (document.fonts) document.fonts.ready.then(re);
-    if ('ResizeObserver' in window) new ResizeObserver(re).observe(document.body);
-    measure(); requestAnimationFrame(loop);
+    measure();
+    dispatchEvent(new Event('resize'));   /* the runways changed the page: let w11.js measure again */
+    requestAnimationFrame(loop);
   }
   const cssVar = (k) => getComputedStyle(html).getPropertyValue(k).trim();
+  const veil = (el, v) => el.style.setProperty('--veil', f(v, 3));
+  /* transform-origin at the centre of the content area (under the header), for the pinned outgoing / held incoming section */
+  const oMid = (b) => `50% ${f((S.vh + S.hdr) / 2 - b.topS, 1)}px`;
+  const iMid = () => `50% ${f((S.vh - S.hdr) / 2, 1)}px`;
+  const hold = (b) => `translateY(${f(b.pin, 1)}px)`;
 
-  /* content blocks for the per-block versions (drum, focus). Wrappers only: elements with [data-rv] keep their own
-     reveal transform, so their parents / children are used instead. The desktop feature deck keeps its own motion. */
-  function blocks() {
-    const sel = ['.w3c__sticky', '.w3c__s', '.w6f__head', '.w11d__head', '.w11n__item', '.w11o .sh', '.w11o__side > *', '.w11o__h', '.w11o__conf',
-      '.w11news__head', '.w11news__feat', '.w11news__list li', '.lapp__ph', '.lapp__in > div:not([class])', '.lapp__dl', '.ftr__in > *'];
-    if (LP.sp()) sel.push('.w6card');
-    const B = qsa(sel.join(','));
-    B.forEach((b) => b.setAttribute('data-txb', ''));
-    return B;
-  }
-  const keepX = (b) => (b.classList.contains('w3c__s') ? ' translateX(calc((1 - var(--k)) * 10px))' : '');   /* the sentence's own slide-in */
-
-  /* ---------- T1 Stack: sections are sheets; each sticks when its end reaches the screen and the next slides over it ---------- */
-  function stack() {
-    secs.forEach((s, i) => {
-      s.style.zIndex = i + 1;
-      if (i) s.classList.add('tx-sheet');
-      const v = document.createElement('i'); v.className = 'tx-veil'; v.setAttribute('aria-hidden', 'true'); s.appendChild(v);
-    });
+  /* ======================= X1 Flip: the page flips up toward you like a calendar sheet ======================= */
+  function flip() {
     return {
-      measure() {
-        secs.forEach((s, i) => {
-          const top = Math.min(0, S.vh - S.hs[i]);   /* sticks once its bottom meets the bottom of the screen */
-          s.style.top = top + 'px';
-          s.style.transformOrigin = `50% ${Math.round(S.vh / 2 - top)}px`;   /* recede around the part that is on screen */
-        });
+      run(b, p) {
+        const o = b.o, i = b.i;
+        if (o.id === 'fv') {   /* the FV has no sheet of its own (the ribbon is behind it): the next page stands up over it instead */
+          const r = io(seg(p, 0, 0.9));
+          i.style.transformOrigin = `50% ${f(S.vh - S.hdr, 1)}px`;   /* hinge = bottom of the screen */
+          i.style.transform = `${hold(b)} perspective(${f(S.vh * 1.6, 0)}px) rotateX(${f((1 - r) * 84)}deg)`;
+          i.style.borderRadius = f(28 * (1 - r), 1) + 'px';
+          veil(i, (1 - r) * 0.8);
+          o.style.transformOrigin = oMid(b);
+          o.style.transform = `scale(${f(1 - 0.08 * r, 4)})`;
+          veil(o, r);
+          return;
+        }
+        const a = io(seg(p, 0, 0.8)), u = io(seg(p, 0.08, 1));
+        o.style.zIndex = +i.dataset.txz + 1;   /* the sheet that flips is on top */
+        o.style.backfaceVisibility = 'hidden';
+        o.style.transformOrigin = `50% ${f(S.hdr - b.topS, 1)}px`;   /* hinge = top of the content area */
+        o.style.transform = `perspective(${f(S.vh * 1.6, 0)}px) rotateX(${f(-a * 100)}deg)`;   /* the free edge swings up and away, like a garage door */
+        veil(o, a);
+        const s = 0.9 + 0.1 * u;
+        i.style.transformOrigin = iMid();
+        i.style.transform = `${hold(b)} scale(${f(s, 4)})`;
+        i.style.borderRadius = f(28 * (1 - u), 1) + 'px';
+        veil(i, 1 - u);
+      }
+    };
+  }
+
+  /* ======================= X2 Chapter: a navy 21° panel crosses the screen and shows a chapter title ======================= */
+  function chapter() {
+    const CH = { concept: ['01', 'Service Concept'], features: ['02', 'Service Feature'], data: ['03', 'Our Data'], outreach: ['04', 'Outreach'], news: ['05', 'News'] };
+    const ch = document.createElement('div'); ch.className = 'tx-ch'; ch.setAttribute('aria-hidden', 'true');
+    ch.innerHTML = '<div class="tx-ch__in"><p class="tx-ch__no"><b></b><span>/ 05</span></p><p class="tx-ch__en"></p><i class="tx-ch__bar"></i><p class="tx-ch__jp"></p></div>';
+    document.body.appendChild(ch);
+    const no = qs('.tx-ch__no b', ch), en = qs('.tx-ch__en', ch), jp = qs('.tx-ch__jp', ch), bar = qs('.tx-ch__bar', ch), noW = qs('.tx-ch__no', ch);
+    let cur = null;
+    return {
+      start(b) {
+        if (cur === b) return; cur = b;
+        const c = CH[b.i.id] || ['', ''], h = qs('.sh__h, .w3c__h', b.i);
+        no.textContent = c[0]; en.textContent = c[1];
+        jp.innerHTML = h ? h.innerHTML.replace(/<br\s*\/?>/g, '') : '';
       },
-      update(y) {
-        secs.forEach((s, i) => {
-          const nx = i + 1 < secs.length ? S.tops[i + 1] - y : Infinity;   /* the next sheet's top on screen */
-          const e = ease(clamp(1 - nx / S.vh));
-          s.style.transform = e > 0 ? `scale(${(1 - 0.075 * e).toFixed(4)})` : '';
-          s.style.setProperty('--veil', (0.62 * e).toFixed(3));
-          s.style.visibility = nx < -2 ? 'hidden' : '';   /* fully covered: skip painting it */
-        });
+      end() { ch.style.display = 'none'; },
+      run(b, p) {
+        const vw = S.vw, H = S.vh - S.hdr, sk = H * SLANT;
+        const a = io(seg(p, 0, 0.3)), c = io(seg(p, 0.7, 1));
+        const xL = lerp(vw + 2, -sk - 2, a), xR = lerp(vw + 2, -sk - 2, c);   /* bottom x of the left / right edge */
+        ch.style.display = 'block';
+        ch.style.clipPath = `polygon(${f(xL + sk, 1)}px 0, ${f(xR + sk + 1, 1)}px 0, ${f(xR + 1, 1)}px ${f(H, 0)}px, ${f(xL, 1)}px ${f(H, 0)}px)`;
+        /* type: number rises, EN slides in from the right, JP follows; everything leaves faster than the panel */
+        const tn = eo(seg(p, 0.12, 0.4)), te = eo(seg(p, 0.1, 0.48)), tj = eo(seg(p, 0.28, 0.52)), dr = seg(p, 0.3, 0.75);
+        const out = -c * vw * 0.55;
+        noW.style.transform = `translate(${f(out * 1.1 - dr * 14, 1)}px, ${f((1 - tn) * 70, 1)}px)`; noW.style.opacity = f(tn, 3);
+        en.style.transform = `translateX(${f((1 - te) * vw * 0.3 - dr * 30 + out * 1.25, 1)}px)`; en.style.opacity = f(te, 3);
+        jp.style.transform = `translate(${f(out * 0.9 - dr * 10, 1)}px, ${f((1 - tj) * 24, 1)}px)`; jp.style.opacity = f(tj, 3);
+        bar.style.transform = `translateX(${f(out, 1)}px) scaleX(${f(eo(seg(p, 0.22, 0.5)), 3)})`;
+        /* sections: the old one is pushed left and pales as the panel covers it; the new one is under the panel when it opens */
+        b.o.style.transform = `translateX(${f(-a * 70, 1)}px)`; veil(b.o, a * 0.8);
+        b.hideI = p < 0.3;
+        b.i.style.transformOrigin = iMid();
+        b.i.style.transform = `${hold(b)} scale(${f(1.06 - 0.06 * c, 4)})`;
       }
     };
   }
 
-  /* ---------- T2 Drum: the page is wrapped on a large cylinder; content tilts away near the top and bottom ---------- */
-  function drum() {
-    const B = blocks();
-    return {
-      update() {
-        const vh = S.vh;
-        B.forEach((b) => {
-          const r = b.getBoundingClientRect();
-          if (r.bottom < -300 || r.top > vh + 300) { if (b._tx) { b.style.transform = ''; b.style.opacity = ''; b._tx = 0; } return; }
-          const d = (r.top + r.height / 2 - vh / 2) / (vh * 0.62), a = Math.min(Math.abs(d), 1.6);
-          b.style.transform = `perspective(1400px) translateZ(${(-Math.pow(a, 1.7) * 190).toFixed(1)}px) rotateX(${(-d * 26).toFixed(2)}deg)${keepX(b)}`;
-          b.style.opacity = (1 - clamp((a - 0.72) * 1.1, 0, 0.75)).toFixed(3);
-          b._tx = 1;
-        });
-      }
-    };
-  }
-
-  /* ---------- T4 Focus: depth of field; only the middle of the screen is sharp ---------- */
-  function focus() {
-    const B = blocks();
-    return {
-      update() {
-        const vh = S.vh;
-        B.forEach((b) => {
-          const r = b.getBoundingClientRect();
-          if (r.bottom < -300 || r.top > vh + 300) { if (b._tx) { b.style.transform = ''; b.style.opacity = ''; b.style.filter = ''; b._tx = 0; } return; }
-          const d = (r.top + r.height / 2 - vh / 2) / (vh / 2), f = ease(clamp((Math.abs(d) - 0.42) / 0.62));
-          b.style.transform = f > 0.001 ? `translateY(${(Math.sign(d) * f * 18).toFixed(1)}px) scale(${(1 - 0.06 * f).toFixed(4)})${keepX(b)}` : keepX(b).trim();
-          b.style.filter = f > 0.02 ? `blur(${(f * 5).toFixed(2)}px)` : '';
-          b.style.opacity = (1 - 0.55 * f).toFixed(3);
-          b._tx = 1;
-        });
-      }
-    };
-  }
-
-  /* ---------- T3 Slash: the next section opens through a widening 21° slash; the one before lingers (slower) ---------- */
-  function slash() {
+  /* ======================= X5 Line: camera pulls back, travels along a red 21° line to the next section, pushes in ======================= */
+  function line() {
+    const field = document.createElement('i'); field.className = 'tx-field'; field.setAttribute('aria-hidden', 'true');
     const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tx-slash'); svg.setAttribute('aria-hidden', 'true');
-    const lines = Array.from({ length: 4 }, () => { const l = document.createElementNS(NS, 'line'); svg.appendChild(l); return l; });
-    document.body.appendChild(svg);
-    secs.forEach((s, i) => {
-      s.style.zIndex = i + 1; if (i) s.classList.add('tx-sl');
-      const v = document.createElement('i'); v.className = 'tx-veil'; v.setAttribute('aria-hidden', 'true'); s.appendChild(v);   /* outside the window the old section pales */
-    });
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tx-line'); svg.setAttribute('aria-hidden', 'true');
+    const ln = document.createElementNS(NS, 'line'), hd = document.createElementNS(NS, 'rect');
+    hd.setAttribute('width', 8); hd.setAttribute('height', 8);
+    svg.append(ln, hd);
+    const lbl = document.createElement('p'); lbl.className = 'tx-lbl'; lbl.setAttribute('aria-hidden', 'true');
+    const bg = qs('.w6bg');
+    if (bg) bg.after(field); else document.body.prepend(field);
+    field.after(svg); svg.after(lbl);
+    const CH = { concept: ['01', 'Service Concept'], features: ['02', 'Service Feature'], data: ['03', 'Our Data'], outreach: ['04', 'Outreach'], news: ['05', 'News'] };
     return {
       measure() { svg.setAttribute('viewBox', `0 0 ${S.vw} ${S.vh}`); },
-      update(y) {
-        const vh = S.vh, vw = S.vw, n = secs.length;
-        const lin = (i) => clamp(vh - (S.tops[i] - y), 0, vh);   /* how far section i has come in from the bottom */
-        const off = secs.map((_, i) => (i + 1 < n ? lin(i + 1) * 0.42 : 0));   /* the previous one moves at 58% speed */
-        let k = 0;
-        secs.forEach((s, i) => {
-          s.style.transform = off[i] > 0.5 ? `translate3d(0, ${off[i].toFixed(1)}px, 0)` : '';
-          s.style.setProperty('--veil', (0.6 * ease(off[i] / (0.42 * vh))).toFixed(3));
-          if (!i) return;
-          const top = S.tops[i] - y + off[i];
-          const p = clamp((vh - top) / (vh * 0.88));
-          if (p >= 1 || top >= vh) { s.style.clipPath = top >= vh ? 'polygon(0 0, 0 0, 0 0)' : ''; return; }
-          const w = ease(p) * (vw * 0.5 + vh * SLANT * 0.5 + 80), cx = vw * 0.5;
-          const x = (vy) => cx + (vh / 2 - vy) * SLANT, v0 = -60, v1 = vh + 60;
-          const pt = (xx, vy) => `${xx.toFixed(1)}px ${(vy - top).toFixed(1)}px`;
-          s.style.clipPath = `polygon(${pt(x(v0) - w, v0)}, ${pt(x(v0) + w, v0)}, ${pt(x(v1) + w, v1)}, ${pt(x(v1) - w, v1)})`;
-          if (k < 4 && p > 0.001) {
-            const a = (0.75 * (1 - p)).toFixed(3);
-            [-w, w].forEach((dw) => { const l = lines[k++]; l.setAttribute('x1', x(v0) + dw); l.setAttribute('y1', v0); l.setAttribute('x2', x(v1) + dw); l.setAttribute('y2', v1); l.style.opacity = a; });
-          }
-        });
-        for (; k < 4; k++) lines[k].style.opacity = 0;
+      start(b) { const c = CH[b.i.id] || ['', '']; lbl.innerHTML = `<b>${c[0]}</b><span>${c[1]}</span>`; },
+      end() { field.style.opacity = 0; svg.style.opacity = 0; lbl.style.opacity = 0; },
+      run(b, p) {
+        const vw = S.vw, vh = S.vh, hdr = S.hdr, G = vh * 0.32, Dy = vh + G - hdr, Dx = -Dy * SLANT;   /* the next section waits down-left, on the slash */
+        const zo = io(seg(p, 0, 0.26)), zi = io(seg(p, 0.74, 1)), z = zo - zi;
+        const s = 1 - 0.26 * z, qq = io(seg(p, 0.12, 0.88));
+        const T = [-Dx * qq, -Dy * qq], C = [vw / 2, (vh + hdr) / 2];
+        const scr = (x, y) => [C[0] + s * (x + T[0] - C[0]), C[1] + s * (y + T[1] - C[1])];
+        const place = (el, wx, wy, top0) => {
+          const [X, Y] = scr(wx, wy);
+          el.style.transformOrigin = '0 0';
+          el.style.transform = `translate(${f(X, 1)}px, ${f(Y - top0, 1)}px) scale(${f(s, 4)})`;
+          el.style.borderRadius = f(30 * z, 1) + 'px';
+          el.style.boxShadow = `0 ${f(40 * z, 0)}px ${f(90 * z, 0)}px rgba(26,35,45,${f(0.14 * z, 3)})`;
+        };
+        place(b.o, 0, b.topS, b.topS);
+        place(b.i, Dx, vh + G, b.it - scrollY);
+        field.style.opacity = f(z, 3);
+        /* the line: the camera path through the content centre; it shows in the gap between the two cards */
+        const yb = b.topS + b.oh, yt = vh + G, xAt = (y) => vw / 2 + (y - C[1]) * (Dx / Dy);
+        const d = eo(seg(p, 0.06, 0.34)), fade = 1 - seg(p, 0.8, 0.94);
+        const ya = yb - 30, yz = lerp(yb - 30, yt + 30, d);
+        const A = scr(xAt(ya), ya), Z = scr(xAt(yz), yz);
+        ln.setAttribute('x1', f(A[0], 1)); ln.setAttribute('y1', f(A[1], 1)); ln.setAttribute('x2', f(Z[0], 1)); ln.setAttribute('y2', f(Z[1], 1));
+        hd.setAttribute('x', f(Z[0] - 4, 1)); hd.setAttribute('y', f(Z[1] - 4, 1));
+        svg.style.opacity = f(fade * seg(p, 0.04, 0.1), 3);
+        const ym = (yb + yt) / 2, M = scr(xAt(ym), ym);
+        lbl.style.transform = `translate(${f(M[0] + 22, 1)}px, ${f(M[1] - 14, 1)}px)`;
+        lbl.style.opacity = f(seg(p, 0.2, 0.34) * fade, 3);
       }
     };
   }
 
-  /* ---------- three.js versions ---------- */
-  function hexOf(v, fb) { v = (v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(v)) return v; if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).replace(/./g, (c) => c + c); return fb; }
-  async function three() {
-    try { return await import(THREE_URL); } catch (e) { cap.innerHTML += '<br>three.js を読み込めませんでした（オフライン？）'; return null; }
-  }
-  function canvas3d(cls, before) {
-    const c = document.createElement('canvas'); c.className = 'tx3d ' + cls; c.setAttribute('aria-hidden', 'true');
-    if (before) before.after(c); else document.body.appendChild(c);
-    return c;
+  /* ======================= X6 Cascade: blocks leave one by one into depth, the next section builds up from below ======================= */
+  function cascade() {
+    const SEL = ['.w3c__sticky', '.w3c__s', '.w6f__head', '.w6card__txt', '.w6card__vis', '.w11d__head', '.w11n__item', '.w11o .sh', '.w11o__side > *',
+      '.w11o__h', '.w11o__conf', '.w11news__head', '.w11news__feat', '.w11news__list li'].join(',');   /* FV leaves as one piece (its copy has its own parallax) */
+    const blk = new Map(chain.map((s) => [s, qsa(SEL, s)]));
+    blk.forEach((l) => l.forEach((el) => el.setAttribute('data-txb', '')));
+    const keepX = (el) => (el.classList.contains('w3c__s') ? ' translateX(calc((1 - var(--k)) * 10px))' : '');
+    const clear = (l) => l.forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
+    return {
+      start(b) {
+        const vh = S.vh, hdr = S.hdr;
+        clear(blk.get(b.o)); clear(blk.get(b.i));
+        b.ob = blk.get(b.o).filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > hdr && r.top < vh && r.height; })
+          .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
+        const it = b.i.getBoundingClientRect().top;
+        b.ib = blk.get(b.i).map((el) => [el, el.getBoundingClientRect().top - it]).filter(([el, ly]) => ly < vh - hdr - 10 && el.offsetHeight)
+          .sort((x, y) => x[1] - y[1]).map(([el]) => el);
+      },
+      end(b) { clear(blk.get(b.o)); clear(blk.get(b.i)); },
+      run(b, p) {
+        b.ob.forEach((el, k) => {
+          const d = Math.min(k, 7) * 0.035, e = ei(seg(p, d, d + 0.3));
+          el.style.transform = `perspective(1200px) translate3d(0, ${f(-90 * e, 1)}px, ${f(-260 * e, 1)}px) rotateX(${f(24 * e)}deg)${keepX(el)}`;
+          el.style.opacity = f(1 - e, 3);
+        });
+        if (b.ob.length) b.o.style.opacity = f(1 - seg(p, 0.36, 0.48), 3);
+        else {
+          const e = ei(seg(p, 0, 0.42));
+          b.o.style.transformOrigin = oMid(b);
+          b.o.style.transform = `perspective(1200px) translate3d(0, ${f(-90 * e, 1)}px, ${f(-260 * e, 1)}px) rotateX(${f(18 * e)}deg)`;
+          b.o.style.opacity = f(1 - e, 3);
+        }
+        b.i.style.transform = hold(b);
+        b.i.style.opacity = f(seg(p, 0.4, 0.5), 3);
+        b.ib.forEach((el, k) => {
+          const d = 0.42 + Math.min(k, 7) * 0.04, e = eo(seg(p, d, Math.min(1, d + 0.3)));
+          el.style.transform = `perspective(1200px) translate3d(0, ${f(120 * (1 - e), 1)}px, ${f(-300 * (1 - e), 1)}px) rotateX(${f(-20 * (1 - e))}deg)${keepX(el)}`;
+          el.style.opacity = f(e, 3);
+        });
+      }
+    };
   }
 
-  /* T5 Depth field: a quiet wireframe corridor behind the page (four corner rails, outlined panels drifting at the sides);
-     scrolling moves the camera forward, and each section starts at a frame the camera passes through */
-  async function field() {
+  /* ---------- three.js ---------- */
+  function hexOf(v, fb) { v = (v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(v)) return v; if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).replace(/./g, (c) => c + c); return fb; }
+  async function three() {
+    try { return await import(THREE_URL); } catch (e) { cap.innerHTML += '<br>three.js を読み込めませんでした（オフライン？）'; cap.classList.remove('is-hide'); return null; }
+  }
+  function canvas3d(cls, after) {
+    const c = document.createElement('canvas'); c.className = 'tx3d ' + cls; c.setAttribute('aria-hidden', 'true');
+    if (after) after.after(c); else document.body.appendChild(c);
+    return c;
+  }
+  function rectGeo(T, w, h, r) {   /* outline with small rounded corners (the DS radius) */
+    const pts = [], n = 4;
+    [[w - r, h - r, 0], [-w + r, h - r, 90], [-w + r, -h + r, 180], [w - r, -h + r, 270]].forEach(([cx, cy, a0]) => {
+      for (let k = 0; k <= n; k++) { const a = ((a0 + (90 * k) / n) * Math.PI) / 180; pts.push(new T.Vector3(cx + r * Math.cos(a), cy + r * Math.sin(a), 0)); }
+    });
+    pts.push(pts[0].clone());
+    return new T.BufferGeometry().setFromPoints(pts);
+  }
+
+  /* ======================= X3 Warp: the camera surges down a wireframe corridor; sections fly past / arrive from depth ======================= */
+  async function warp() {
     const T = await three(); if (!T) return null;
-    secs.forEach((s) => s.classList.add('tx-over'));
     const cv = canvas3d('tx3d--back', qs('.w6bg'));
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     R.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, 0.1, 90);
-    scene.fog = new T.Fog(0xffffff, 4, 34);
-    const K = 0.011;   /* scene units per scrolled pixel */
-    const mat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.32 });
-    const gmat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.8 });
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, 0.1, 120);
+    scene.fog = new T.Fog(0xffffff, 4, 40);
+    const K = 0.004, G = 30;   /* units per px of reading scroll; units per scene change (one gate) */
+    const mat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.34 });
+    const gmat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.85 });
     const smat = new T.MeshBasicMaterial({ color: 0x0d267b });
-    let grp = null;
-    let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const W = 5.6, H = 3.3;   /* corridor half width / height */
-    function rect(w, h, r) {   /* outline with small rounded corners (the DS radius) */
-      const pts = [], seg = 4;
-      [[w - r, h - r, 0], [-w + r, h - r, 90], [-w + r, -h + r, 180], [w - r, -h + r, 270]].forEach(([cx, cy, a0]) => {
-        for (let k = 0; k <= seg; k++) { const a = ((a0 + (90 * k) / seg) * Math.PI) / 180; pts.push(new T.Vector3(cx + r * Math.cos(a), cy + r * Math.sin(a), 0)); }
-      });
-      pts.push(pts[0].clone());
-      return new T.BufferGeometry().setFromPoints(pts);
-    }
+    const W = 5.6, H = 3.3;
+    let grp = null, seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const camZ = (y) => -(K * y + G * B.reduce((a, b) => a + io(clamp((y - b.y0) / b.D)), 0));
     function build() {
       if (grp) { scene.remove(grp); grp.traverse((o) => o.geometry && o.geometry.dispose()); }
       grp = new T.Group(); scene.add(grp); seed = 5;
-      const L = S.docH * K + 40;
-      const rails = [];
-      [[-W, -H], [W, -H], [W, H], [-W, H]].forEach(([x, y]) => rails.push(x, y, 6, x, y, -L));
-      [-W / 3, W / 3].forEach((x) => rails.push(x, -H, 6, x, -H, -L));   /* two more on the floor */
+      const L = -camZ(S.docH) + 50, rails = [];
+      [[-W, -H], [W, -H], [W, H], [-W, H]].forEach(([x, y]) => rails.push(x, y, 8, x, y, -L));
+      [-W / 3, W / 3].forEach((x) => rails.push(x, -H, 8, x, -H, -L));
       const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rails, 3));
       grp.add(new T.LineSegments(rg, mat));
-      /* outlined panels (ghost cards) on the side walls and the floor, never in the middle */
-      const n = Math.round(L / 2.4);
+      const n = Math.round(L / 1.6);
       for (let k = 0; k < n; k++) {
-        const side = k % 3, z = 2 - rnd() * L, w = 0.55 + rnd() * 0.7, h = w * (0.6 + rnd() * 0.5);
-        const m = new T.Line(rect(w, h, 0.06), mat);
-        if (side < 2) { m.position.set((side ? 1 : -1) * W, (rnd() * 2 - 1) * (H - h - 0.3), z); m.rotation.y = (side ? -1 : 1) * Math.PI / 2; }
+        const side = k % 3, z = 4 - rnd() * L, w = 0.5 + rnd() * 0.8, h = w * (0.6 + rnd() * 0.5);
+        const m = new T.Line(rectGeo(T, w, h, 0.06), mat);
+        if (side < 2) { m.position.set((side ? 1 : -1) * W, (rnd() * 2 - 1) * (H - h - 0.3), z); m.rotation.y = ((side ? -1 : 1) * Math.PI) / 2; }
         else { m.position.set((rnd() * 2 - 1) * (W - w - 0.3), -H, z); m.rotation.x = -Math.PI / 2; }
         grp.add(m);
       }
-      /* a frame at each section start, met when that section's top reaches the middle of the screen */
-      S.tops.slice(1).forEach((top) => {
-        const z = -(top - S.vh / 2) * K - 2.2, f = new T.Group();
-        f.add(new T.Line(rect(W, H, 0.12), gmat));
-        [[-W, -H], [W, -H], [W, H], [-W, H]].forEach(([x, y]) => { const m = new T.Mesh(new T.PlaneGeometry(0.1, 0.1), smat); m.position.set(x, y, 0); f.add(m); });
-        f.position.z = z; grp.add(f);
+      B.forEach((b) => {   /* one gate per scene change, passed in the middle of it */
+        const z = camZ(b.y0 + b.D * 0.5) - 1.5, fr = new T.Group();
+        fr.add(new T.Line(rectGeo(T, W, H, 0.12), gmat));
+        [[-W, -H], [W, -H], [W, H], [-W, H]].forEach(([x, y]) => { const m = new T.Mesh(new T.PlaneGeometry(0.12, 0.12), smat); m.position.set(x, y, 0); fr.add(m); });
+        fr.position.z = z; grp.add(fr);
       });
     }
-    function colors() {
-      const acc = hexOf(cssVar('--acc'), '#0D267B'), bg = hexOf(cssVar('--wv-bg'), '#ffffff');
-      mat.color.set(acc); gmat.color.set(acc); smat.color.set(acc); scene.fog.color.set(bg);
-    }
-    document.addEventListener('lp:theme', () => { colors(); dirty = true; });
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
     addEventListener('pointermove', (e) => { ptr.tx = e.clientX / innerWidth - 0.5; ptr.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
-    let cz = null;
+    let cz = null, settle = 0;
     return {
-      always: true,
-      measure() { R.setSize(S.vw, S.vh, false); cam.aspect = S.vw / S.vh; cam.updateProjectionMatrix(); build(); colors(); },
-      update(y) {
-        const tz = -y * K;
-        cz = cz == null ? tz : cz + (tz - cz) * 0.16;
-        ptr.x += (ptr.tx - ptr.x) * 0.06; ptr.y += (ptr.ty - ptr.y) * 0.06;
+      always: () => settle > 0,
+      measure() { R.setSize(S.vw, S.vh, false); cam.aspect = S.vw / S.vh; cam.updateProjectionMatrix(); build(); cz = null; },
+      run(b, p) {
+        const P = 1100;
+        b.o.style.transformOrigin = oMid(b);
+        b.o.style.transform = `perspective(${P}px) translateZ(${f(640 * Math.pow(seg(p, 0, 0.55), 1.7), 1)}px)`;
+        b.o.style.opacity = f(1 - seg(p, 0.1, 0.46), 3);
+        b.o.style.filter = `blur(${f(seg(p, 0.08, 0.46) * 7)}px)`;
+        b.i.style.transformOrigin = iMid();
+        b.i.style.transform = `${hold(b)} perspective(${P}px) translateZ(${f(-2800 * (1 - eo(seg(p, 0.22, 1))), 1)}px)`;
+        b.i.style.opacity = f(eo(seg(p, 0.22, 0.55)), 3);
+        b.hideI = p < 0.22;
+      },
+      frame(y, t, act) {
+        const acc = hexOf(cssVar('--acc'), '#0D267B');
+        mat.color.set(acc); gmat.color.set(acc); smat.color.set(acc); scene.fog.color.set(hexOf(cssVar('--wv-bg'), '#ffffff'));
+        const tz = camZ(y);
+        cz = cz == null ? tz : cz + (tz - cz) * 0.2;
+        settle = Math.abs(tz - cz) > 0.005 || Math.abs(ptr.tx - ptr.x) > 0.002 ? 1 : 0;
+        ptr.x += (ptr.tx - ptr.x) * 0.08; ptr.y += (ptr.ty - ptr.y) * 0.08;
+        const kick = act ? Math.sin(Math.PI * act.p) : 0;
+        cam.fov = 52 + 16 * kick; cam.updateProjectionMatrix();
         cam.position.set(ptr.x * 0.9, -ptr.y * 0.6, cz);
         cam.lookAt(ptr.x * 0.3, -ptr.y * 0.2, cz - 10);
-        scene.fog.color.set(hexOf(cssVar('--wv-bg'), '#ffffff'));
-        cv.style.opacity = clamp((y - S.vh * 0.25) / (S.vh * 0.55)).toFixed(3);   /* comes in as the FV ribbon goes */
+        mat.opacity = 0.3 + 0.25 * kick;
+        cv.style.opacity = f(clamp((y - S.vh * 0.15) / (S.vh * 0.5)), 3);   /* comes in as the FV ribbon goes */
         R.render(scene, cam);
       }
     };
   }
 
-  /* T6 Shutter: at each section boundary a row of 21° blades turns from edge-on to almost closed and back,
-     like louvres; the page scrolls on behind them */
-  async function shutter() {
+  /* ======================= X4 Ribbon: the FV ribbon returns as a twisting band that sweeps across at 21° and reveals the next section ======================= */
+  async function ribbon() {
     const T = await three(); if (!T) return null;
     const cv = canvas3d('tx3d--top');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    R.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 100);
-    cam.position.set(0, 0, 12);
-    scene.add(new T.HemisphereLight(0xffffff, 0xe8edf4, 0.9));
-    const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(-5, 7, 9); scene.add(sun);
-    /* near-white faces (emissive keeps them clean; the lights only add a soft turn), hairline accent edges */
-    const fmat = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf6f8fb, emissiveIntensity: 0.78, roughness: 0.6, metalness: 0, side: T.DoubleSide });
-    const emat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.45 });
-    const grp = new T.Group(); grp.rotation.z = -RAD21; scene.add(grp);
-    const NB = 5; let blades = [];   /* a few wide blades: panels turning, not a stripe pattern */
-    function build() {
-      blades.forEach((b) => { grp.remove(b); b.traverse((o) => o.geometry && o.geometry.dispose()); });
-      const H = 2 * 12 * Math.tan((15 * Math.PI) / 180), W = H * (S.vw / S.vh);
-      const span = (W * Math.cos(RAD21) + H * Math.sin(RAD21)) * 1.08, sp = span / NB, len = (H / Math.cos(RAD21) + W * Math.sin(RAD21)) * 1.12;
-      const geo = new T.BoxGeometry(sp * 1.02, len, 0.05), eg = new T.EdgesGeometry(geo);
-      blades = Array.from({ length: NB }, (_, j) => {
-        const b = new T.Group(); b.add(new T.Mesh(geo, fmat)); b.add(new T.LineSegments(eg, emat));
-        b.position.x = -span / 2 + sp * (j + 0.5); grp.add(b); return b;
-      });
-    }
-    function colors() {
-      const acc = hexOf(cssVar('--acc'), '#0D267B'), bg = new T.Color(hexOf(cssVar('--wv-bg'), '#ffffff'));
-      emat.color.set(acc); fmat.emissive.copy(bg.lerp(new T.Color('#ffffff'), 0.5));
-    }
-    document.addEventListener('lp:theme', () => { colors(); dirty = true; });
-    const ptr = { x: 0, y: 0 };
-    addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-    let shown = false;
-    return {
-      measure() { R.setSize(S.vw, S.vh, false); cam.aspect = S.vw / S.vh; cam.updateProjectionMatrix(); build(); colors(); },
-      update(y) {
-        const vh = S.vh;
-        let t = -1;
-        for (let i = 1; i < secs.length; i++) {   /* the boundary crossing the screen: 0 entering at the bottom … 1 near the top */
-          const u = (vh * 0.92 - (S.tops[i] - y)) / (vh * 0.84);
-          if (u > 0 && u < 1 && (t < 0 || Math.abs(u - 0.5) < Math.abs(t - 0.5))) t = u;
+    R.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new T.Scene(), cam = new T.OrthographicCamera(0, 1, 0, -1, -10, 10);
+    const NS = 84, NP = 120;   /* strands × points */
+    const pos = new Float32Array(NS * (NP - 1) * 2 * 3), col = new Float32Array(pos.length);
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+    const mesh = new T.LineSegments(geo, new T.LineBasicMaterial({ vertexColors: true }));
+    mesh.frustumCulled = false; mesh.renderOrder = 1; scene.add(mesh);
+    /* a soft light core under the strands: it hides the seam where the two sections meet */
+    const tc = document.createElement('canvas'); tc.width = 256; tc.height = 2;
+    const g2 = tc.getContext('2d'), grd = g2.createLinearGradient(0, 0, 256, 0);
+    [[0, 0], [0.28, 0.9], [0.5, 0.97], [0.72, 0.9], [1, 0]].forEach(([o, a]) => grd.addColorStop(o, `rgba(255,255,255,${a})`));
+    g2.fillStyle = grd; g2.fillRect(0, 0, 256, 2);
+    const core = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(tc), transparent: true, depthTest: false }));
+    core.rotation.z = -RAD21; core.frustumCulled = false; scene.add(core);
+    const ca = new T.Color(), cb = new T.Color(), cc = new T.Color();
+    const sn = Math.sin(RAD21), cs = Math.cos(RAD21);
+    const P = new Float32Array(NP * 3), Cl = new Float32Array(NP * 3);
+    let X = -1e4, ph = 0, on = false;
+    function draw(t) {
+      const vw = S.vw, vh = S.vh, my = (vh + S.hdr) / 2, Lb = (vh / cs) * 1.3, Wd = Math.min(260, vw * 0.17) + 40;
+      ca.set(hexOf(cssVar('--acc'), '#0D267B')); cb.set(hexOf(cssVar('--wv-bg'), '#ffffff'));
+      const tau = t * 0.0006 + ph * 5;
+      let v = 0;
+      for (let j = 0; j < NS; j++) {
+        const u = (j / (NS - 1)) * 2 - 1;
+        for (let k = 0; k < NP; k++) {
+          const s = (k / (NP - 1) - 0.5) * Lb, sl = s / Lb;
+          const phi = sl * Math.PI * 2.6 + tau, cph = Math.cos(phi), sph = Math.sin(phi);
+          const w = Wd * (0.8 + 0.2 * Math.sin(sl * 4.1 + tau * 0.7));
+          const off = u * w * cph + 26 * Math.sin(sl * 5 + tau * 1.3) + 3 * Math.sin(sl * 31 + j * 0.37 + tau * 2.2);
+          const ax = X + s * sn, ay = my - s * cs;   /* axis goes up and to the right ("/") */
+          P[k * 3] = ax + off * cs; P[k * 3 + 1] = -(ay + off * sn); P[k * 3 + 2] = 0;
+          const depth = 0.5 + 0.5 * sph * u;   /* the half of the band turned toward you is darker */
+          cc.copy(cb).lerp(ca, 0.3 + 0.66 * depth);
+          Cl[k * 3] = cc.r; Cl[k * 3 + 1] = cc.g; Cl[k * 3 + 2] = cc.b;
         }
-        if (t < 0) { if (shown) { shown = false; cv.style.visibility = 'hidden'; } return; }
-        if (!shown) { shown = true; cv.style.visibility = 'visible'; }
-        blades.forEach((b, j) => {
-          const tj = clamp(t * 1.3 - (j / (NB - 1)) * 0.3), c = Math.pow(Math.sin(Math.PI * tj), 2);
-          b.rotation.y = (1 - 0.8 * c) * (Math.PI / 2);   /* 90° = edge-on (open) … 18° = mostly closed, gaps stay */
-        });
-        grp.rotation.x = ptr.y * 0.12; grp.rotation.y = ptr.x * 0.16;
-        R.render(scene, cam);
+        for (let k = 0; k < NP - 1; k++) {
+          pos.set(P.subarray(k * 3, k * 3 + 6), v); col.set(Cl.subarray(k * 3, k * 3 + 6), v); v += 6;
+        }
       }
+      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+      core.position.set(X, -my, -1); core.scale.set(Wd * 1.5, Lb, 1);
+      R.render(scene, cam);
+    }
+    return {
+      always: () => on,
+      measure() { R.setSize(S.vw, S.vh, false); cam.left = 0; cam.right = S.vw; cam.top = 0; cam.bottom = -S.vh; cam.updateProjectionMatrix(); },
+      end() { on = false; cv.style.visibility = 'hidden'; },
+      run(b, p) {
+        const vw = S.vw, vh = S.vh, hdr = S.hdr, H = vh - hdr, my = (vh + hdr) / 2, Wd = Math.min(260, vw * 0.17) + 40, sk = vh * SLANT;
+        const e = 0.8 * p + 0.2 * io(p);   /* nearly linear: the band is on screen for most of the scroll */
+        X = lerp(vw + Wd + sk * 0.7, -Wd - sk * 0.7, e); ph = p;
+        const xa = (sy) => X + (my - sy) * SLANT;   /* axis x at a screen y */
+        b.i.style.transform = hold(b);
+        b.i.style.clipPath = `polygon(${f(xa(hdr), 1)}px 0, ${f(vw + 40, 0)}px 0, ${f(vw + 40, 0)}px ${f(H, 0)}px, ${f(xa(vh), 1)}px ${f(H, 0)}px)`;
+        b.o.style.transform = `translateX(${f(-e * 60, 1)}px)`; veil(b.o, e * 0.5);
+        on = true; cv.style.visibility = 'visible';
+      },
+      frame(y, t, act) { if (act && on) draw(t); }
     };
   }
 
-  const make = { stack, drum, focus, slash, field, shutter }[mode];
+  const make = { flip, chapter, line, cascade, warp, ribbon }[mode];
   Promise.resolve(make()).then((m) => { if (m) start(m); });
 })();
