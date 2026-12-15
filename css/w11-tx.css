@@ -31,19 +31,52 @@ html[data-tx="flip"] .tx-i > .tx-veil { background: linear-gradient(to bottom, c
 html[data-tx="flip"] .tx-i { overflow: clip; }
 
 /* X2 Chapter: navy chapter card between sections */
-.tx-ch { position: fixed; left: 0; right: 0; top: var(--hdr-h, 80px); bottom: 0; z-index: 46; display: none; overflow: hidden; pointer-events: none;
-  background: var(--acc); color: #fff; }
-.tx-ch__in { position: absolute; left: max(40px, calc((100vw - 1100px) / 2)); right: 40px; top: 50%; transform: translateY(-54%); }
-.tx-ch__in > * { will-change: transform, opacity; }
-.tx-ch__no { display: flex; align-items: baseline; gap: 16px; margin: 0 0 14px; }
-.tx-ch__no b { font: 500 clamp(64px, 8vw, 132px)/1 var(--ff-mincho); color: var(--red-03, #FF6161); letter-spacing: .02em; }
-.tx-ch__no span { font: 400 15px/1 var(--ff-en); letter-spacing: .14em; color: rgba(255,255,255,.5); }
-.tx-ch__en { margin: 0; font: 300 clamp(46px, 8.4vw, 148px)/.95 var(--ff-en); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
-.tx-ch__bar { display: block; width: 72px; height: 3px; margin: 34px 0 24px; background: var(--red-03, #FF6161); transform-origin: 0 50%; }
-.tx-ch__jp { margin: 0; max-width: 32em; font: 700 clamp(18px, 1.8vw, 26px)/1.6 var(--ff-jp); font-feature-settings: "palt"; word-break: auto-phrase; text-wrap: pretty; }
-.tx-ch__jp span { display: block; }
-.tx-ch__jp .dim { font-weight: 500; opacity: .62; }
-@media (max-width: 720px) { .tx-ch__in { left: 24px; right: 24px; } .tx-ch__en { white-space: normal; } .tx-ch__bar { margin: 24px 0 18px; } }
+/* X2 Chapter: pale pre-layer + navy chapter screen (numeral outline with guides, flip / weight EN, blur-in JP, chapter rail) */
+.tx-ch, .tx-ch-pre { position: fixed; left: 0; right: 0; top: var(--hdr-h, 80px); bottom: 0; display: none; overflow: hidden; pointer-events: none; }
+.tx-ch-pre { z-index: 45; background: color-mix(in srgb, var(--acc) 22%, #fff); }
+.tx-ch { z-index: 46; background: var(--acc); color: #fff; --side: max(40px, calc((100vw - 1100px) / 2)); }
+.tx-ch__edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tx-ch__edge line { stroke: var(--red-03, #FF6161); stroke-width: 4; }
+.tx-ch__in { position: absolute; left: var(--side); top: 46%; width: min(62%, 720px); }
+.tx-ch__in > *, .tx-ch__num, .tx-ch__rail { will-change: transform, opacity; }
+.tx-ch__meta { display: flex; align-items: center; gap: 12px; margin: 0 0 clamp(18px, 2.4vw, 30px); font: 500 12px/1 var(--ff-en); letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.62); }
+.tx-ch__meta i { width: 8px; height: 8px; background: var(--red-03, #FF6161); }
+.tx-ch__meta b { font: 400 13px/1 var(--ff-en); letter-spacing: .16em; color: #fff; margin-left: 6px; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.28); }
+.tx-ch__en { margin: 0; font-family: Heebo, var(--ff-en); font-size: clamp(46px, 7.6vw, 128px); line-height: .94; letter-spacing: -.015em; text-transform: uppercase; }
+.tx-ch__en .w { display: block; white-space: nowrap; }
+.tx-ch__en .l { display: inline-block; transform-origin: 50% 100%; backface-visibility: hidden; }
+.tx-ch__bar { display: block; width: 64px; height: 3px; margin: clamp(22px, 2.6vw, 36px) 0 clamp(16px, 1.8vw, 24px); background: var(--red-03, #FF6161); transform-origin: 0 50%; transform: scaleX(0); }
+.tx-ch__jp { margin: 0; font: 700 clamp(18px, 2vw, 30px)/1.55 var(--ff-jp); font-feature-settings: "palt"; letter-spacing: .02em; }
+.tx-ch__jp .ln { display: block; }
+.tx-ch__jp .ln.dim { font-weight: 500; font-size: .72em; color: rgba(255,255,255,.72); margin-bottom: .3em; }
+.tx-ch__jp .c { display: inline-block; }
+/* numeral: outline only, construction guides on top while it is drawn (Vector Wordmark) */
+.tx-ch__num { position: absolute; right: calc(var(--side) - 2vw); top: 47%; overflow: visible; }
+.tx-ch__digits { font-family: "Shippori Mincho B1", var(--ff-mincho); font-weight: 500; text-anchor: end; fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+.tx-ch__guides .g-base { stroke: rgba(255,255,255,.22); stroke-width: 1; }
+.tx-ch__guides .g-box { fill: none; stroke: rgba(255,255,255,.42); stroke-width: 1; }
+.tx-ch__guides .g-sq { fill: var(--acc); stroke: rgba(255,255,255,.85); stroke-width: 1; opacity: 0; }
+.tx-ch__guides .g-sq.is-red { fill: var(--red-03, #FF6161); stroke: none; }
+.tx-ch__guides .g-lbl { font: 500 11px/1 var(--ff-en); letter-spacing: .12em; fill: rgba(255,255,255,.6); opacity: 0; }
+/* the chapters on one line */
+.tx-ch__rail { position: absolute; left: var(--side); right: var(--side); bottom: clamp(84px, 12vh, 116px); margin: 0; padding: 18px 0 0; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); opacity: 0; }
+.tx-ch__rail::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.22); }
+.tx-ch__prog { position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--red-03, #FF6161); }
+.tx-ch__rail li { position: relative; display: flex; align-items: baseline; gap: 10px; color: rgba(255,255,255,.42); font: 400 11px/1.3 var(--ff-en); letter-spacing: .14em; text-transform: uppercase; --on: 0; }
+.tx-ch__rail li i { position: absolute; left: 0; top: -22px; width: 7px; height: 7px; background: var(--acc); border: 1px solid rgba(255,255,255,.5); }
+.tx-ch__rail li b { font: 500 15px/1 var(--ff-mincho); letter-spacing: .04em; }
+.tx-ch__rail li.is-past { color: rgba(255,255,255,.66); }
+.tx-ch__rail li.is-past i { background: #fff; border-color: #fff; }
+.tx-ch__rail li.is-on { color: #fff; }
+.tx-ch__rail li.is-on i { width: 9px; height: 9px; top: -23px; left: -1px; border-color: var(--red-03, #FF6161); background: color-mix(in srgb, var(--red-03, #FF6161) calc(var(--on) * 100%), var(--acc)); }
+.tx-ch__rail li.is-on b { color: var(--red-03, #FF6161); }
+@media (max-width: 720px) {
+  .tx-ch { --side: 24px; }
+  .tx-ch__in { width: auto; right: 24px; top: 50%; }
+  .tx-ch__num { top: 22%; right: 12px; }
+  .tx-ch__rail { bottom: 150px; }
+  .tx-ch__rail li span { display: none; }
+}
 
 /* X5 Line: a field behind the cards, the red career line in the gap between them, and the chapter label beside it */
 html[data-tx="line"] .tx-sec { overflow: clip; }
@@ -62,3 +95,6 @@ html[data-tx="line"] .tx-sec { overflow: clip; }
 .tx3d { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; }
 .tx3d--back { z-index: 0; opacity: 0; }
 .tx3d--top { z-index: 46; visibility: hidden; }
+/* X4: the FV ribbon as a transparent overlay; display:none between scenes so its render loop stops */
+.tx-rib { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 46; pointer-events: none; display: none; }
+.tx-rib.is-on { display: block; }

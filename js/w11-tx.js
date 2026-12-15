@@ -2,7 +2,7 @@
    Every section boundary FV→concept→features→data→outreach→news becomes a scene change: the outgoing section is pinned (sticky),
    a runway spacer adds scroll length, and the incoming section is held at the top of the screen (counter-translated) while the
    version's effect plays with progress p 0→1. At p = 1 the incoming section is exactly where normal scrolling puts it, so the page
-   simply continues. X3 / X4 use three.js (same CDN as W7–W10). w11.js and this file measure with html.tx-measure (no sticky,
+   simply continues. X3 uses three.js (same CDN as W7–W10); X4 reuses the FV's Interference Ribbons. w11.js and this file measure with html.tx-measure (no sticky,
    transforms or clips). ?static and prefers-reduced-motion show the page without transitions. */
 (function () {
   const LP = window.LP, qs = LP.qs, qsa = LP.qsa, html = document.documentElement;
@@ -19,9 +19,9 @@
   const MODES = {
     none:    ['X0', 'Off', 'W11 のまま（通常のスクロール）', 0],
     flip:    ['X1', 'Flip', 'セクションがページのようにめくれ上がって奥へ倒れ、その下から次のセクションが現れる（最初だけ、次のページが下から起き上がる）', 0.35],
-    chapter: ['X2', 'Chapter', 'ネイビーのパネルが 21° で画面を横切り、章扉（番号・英字・見出し）を見せてから次のセクションを開く', 0.95],
+    chapter: ['X2', 'Chapter', '章扉が 21° で画面を横切る。数字のアウトラインが描かれ、英字が1文字ずつ起き上がり、下の線で5つの章のどこにいるかを示す', 0.95],
     warp:    ['X3', 'Warp 3D', 'three.js：奥行きのある通路を一気に進む。前のセクションは手前へ抜け、次のセクションが奥から近づく', 0.5],
-    ribbon:  ['X4', 'Ribbon 3D', 'three.js：FV のリボンがねじれながら 21° で画面を横切り、通ったあとに次のセクションが現れる', 0.45],
+    ribbon:  ['X4', 'Ribbon', 'FV と同じリボンが 21° に立って画面を横切り、通ったあとに次のセクションが現れる', 0.45],
     line:    ['X5', 'Line', 'カメラが引いてセクションがカードになり、21° の赤い線に沿って次のセクションへ進む（キャリアを点ではなく線で支える）', 0.65],
     cascade: ['X6', 'Cascade', '前のセクションの要素が順に奥へ抜け、次のセクションの要素が下から順に組み上がる', 0.5]
   };
@@ -163,40 +163,137 @@
     };
   }
 
-  /* ======================= X2 Chapter: a navy 21° panel crosses the screen and shows a chapter title ======================= */
+  /* ======================= X2 Chapter: a chapter screen crosses the screen on 21° between sections =======================
+     References: React Bits Staggered Menu (a pale pre-layer leads the panel in and trails it out), Split Text / Blur Text
+     (letters and characters enter one by one), and Originkit Vector Wordmark (the big numeral is drawn as an outline with its
+     construction boxes, anchor squares and sizes), 3D Stagger Flip and Dynamic Weight (a heavier weight rolls across the
+     EN title). A rail at the bottom shows the five chapters on one line: the career as a line, not a point. */
   function chapter() {
-    const CH = { concept: ['01', 'Service Concept'], features: ['02', 'Service Feature'], data: ['03', 'Our Data'], outreach: ['04', 'Outreach'], news: ['05', 'News'] };
+    const IDS = ['concept', 'features', 'data', 'outreach', 'news'];
+    const CH = { concept: 'Service Concept', features: 'Service Feature', data: 'Our Data', outreach: 'Outreach', news: 'News' };
+    const lk = document.createElement('link'); lk.rel = 'stylesheet';
+    lk.href = 'https://fonts.googleapis.com/css2?family=Heebo:wght@100..900&display=swap';   /* variable Heebo for the weight wave */
+    document.head.appendChild(lk);
+    const NS = 'http://www.w3.org/2000/svg';
+    const pre = document.createElement('div'); pre.className = 'tx-ch-pre'; pre.setAttribute('aria-hidden', 'true');
     const ch = document.createElement('div'); ch.className = 'tx-ch'; ch.setAttribute('aria-hidden', 'true');
-    ch.innerHTML = '<div class="tx-ch__in"><p class="tx-ch__no"><b></b><span>/ 05</span></p><p class="tx-ch__en"></p><i class="tx-ch__bar"></i><p class="tx-ch__jp"></p></div>';
-    document.body.appendChild(ch);
-    const no = qs('.tx-ch__no b', ch), en = qs('.tx-ch__en', ch), jp = qs('.tx-ch__jp', ch), bar = qs('.tx-ch__bar', ch), noW = qs('.tx-ch__no', ch);
-    let cur = null;
+    ch.innerHTML = `<svg class="tx-ch__edge"><line></line></svg>
+      <svg class="tx-ch__num"><g class="tx-ch__guides"></g><text class="tx-ch__digits"></text></svg>
+      <div class="tx-ch__in"><p class="tx-ch__meta"><i></i><span>Chapter</span><b></b></p><p class="tx-ch__en"></p><i class="tx-ch__bar"></i><p class="tx-ch__jp"></p></div>
+      <ol class="tx-ch__rail"><em class="tx-ch__prog"></em>${IDS.map((id, k) => `<li><i></i><b>0${k + 1}</b><span>${CH[id]}</span></li>`).join('')}</ol>`;
+    document.body.append(pre, ch);
+    const $ = (c) => qs(c, ch);
+    const meta = $('.tx-ch__meta'), metaNo = $('.tx-ch__meta b'), en = $('.tx-ch__en'), jp = $('.tx-ch__jp'), bar = $('.tx-ch__bar'), inner = $('.tx-ch__in');
+    const edge = $('.tx-ch__edge line'), num = $('.tx-ch__num'), digits = $('.tx-ch__digits'), guides = $('.tx-ch__guides');
+    const rail = $('.tx-ch__rail'), prog = $('.tx-ch__prog'), stops = qsa('li', rail);
+    let cur = null, L = [], J = [], G = { rects: [], sq: [], lbl: [] }, idx = 0, DL = 3000;
+
+    /* the numeral, drawn by its outline; guides = tight glyph boxes from canvas metrics */
+    function buildNumeral(txt) {
+      const vw = S.vw, H = S.vh - S.hdr, sp = vw <= 720;
+      const fs = Math.round(sp ? Math.min(vw * 0.62, H * 0.42) : Math.min(H * 0.74, vw * 0.34));
+      const pad = Math.round(fs * 0.08), W = Math.round(fs * 1.28) + pad, Hs = Math.round(fs * 1.08);
+      num.setAttribute('width', W); num.setAttribute('height', Hs); num.setAttribute('viewBox', `0 0 ${W} ${Hs}`);
+      const base = Math.round(Hs * 0.86);
+      digits.textContent = txt;
+      digits.setAttribute('x', W - pad); digits.setAttribute('y', base); digits.style.fontSize = fs + 'px';
+      DL = Math.round(fs * 7); digits.style.strokeDasharray = DL;
+      const cx = document.createElement('canvas').getContext('2d');
+      cx.font = `500 ${fs}px "Shippori Mincho B1"`;
+      const chars = [...txt], ws = chars.map((c) => cx.measureText(c).width);
+      let x = W - pad - ws.reduce((a, b) => a + b, 0);
+      guides.textContent = ''; G = { rects: [], sq: [], lbl: [] };
+      const mk = (tag, at) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); guides.appendChild(e); return e; };
+      mk('line', { x1: 0, y1: base, x2: W, y2: base, class: 'g-base' });
+      chars.forEach((c, k) => {
+        const m = cx.measureText(c), x0 = x - m.actualBoundingBoxLeft, x1 = x + m.actualBoundingBoxRight, y0 = base - m.actualBoundingBoxAscent, y1 = base + m.actualBoundingBoxDescent;
+        const r = mk('rect', { x: f(x0, 1), y: f(y0, 1), width: f(x1 - x0, 1), height: f(y1 - y0, 1), class: 'g-box' });
+        r.dataset.len = 2 * (x1 - x0 + y1 - y0); G.rects.push(r);
+        [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].forEach(([a, b2], q) => G.sq.push(mk('rect', { x: f(a - 3.5, 1), y: f(b2 - 3.5, 1), width: 7, height: 7, class: q === 3 && k === 0 ? 'g-sq is-red' : 'g-sq' })));
+        const t = mk('text', { x: f(x0, 1), y: f(y0 - 12, 1), class: 'g-lbl' }); t.textContent = `W ${Math.round(x1 - x0)}  H ${Math.round(y1 - y0)}`; G.lbl.push(t);
+        x += ws[k];
+      });
+    }
+    function split(b) {
+      const id = b.i.id; idx = Math.max(0, IDS.indexOf(id));
+      metaNo.textContent = `0${idx + 1} / 05`;
+      en.innerHTML = CH[id].split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span class="l">${c}</span>`).join('')}</span>`).join('');
+      L = qsa('.l', en);
+      /* JP: the section's own heading, one line per span / text run, then one span per character */
+      const h = qs('.sh__h, .w3c__h', b.i), lines = [];
+      let run = null;
+      (h ? [...h.childNodes] : []).forEach((n) => {
+        if (n.nodeType === 3) { if (!n.textContent.trim()) return; if (!run) { run = { cls: '', t: '' }; lines.push(run); } run.t += n.textContent.trim(); }
+        else if (n.nodeName === 'SPAN') { run = null; lines.push({ cls: n.className, t: n.textContent.trim() }); }
+      });
+      jp.innerHTML = lines.map((r) => `<span class="ln ${r.cls}">${[...r.t].map((c) => `<span class="c">${c}</span>`).join('')}</span>`).join('');
+      J = qsa('.c', jp);
+      stops.forEach((li, k) => { li.classList.toggle('is-past', k < idx); li.classList.toggle('is-on', k === idx); });
+      buildNumeral(`0${idx + 1}`);
+    }
+    const panel = (el, xl, xr, sk, H) => { el.style.clipPath = `polygon(${f(xl + sk, 1)}px 0, ${f(xr + sk + 1, 1)}px 0, ${f(xr + 1, 1)}px ${f(H, 0)}px, ${f(xl, 1)}px ${f(H, 0)}px)`; };
     return {
-      start(b) {
-        if (cur === b) return; cur = b;
-        const c = CH[b.i.id] || ['', ''], h = qs('.sh__h, .w3c__h', b.i);
-        no.textContent = c[0]; en.textContent = c[1];
-        jp.innerHTML = h ? h.innerHTML.replace(/<br\s*\/?>/g, '') : '';
-      },
-      end() { ch.style.display = 'none'; },
+      measure() { if (cur) buildNumeral(digits.textContent); },
+      start(b) { if (cur === b) return; cur = b; split(b); },
+      end() { ch.style.display = 'none'; pre.style.display = 'none'; },
       run(b, p) {
-        const vw = S.vw, H = S.vh - S.hdr, sk = H * SLANT;
-        const a = io(seg(p, 0, 0.3)), c = io(seg(p, 0.7, 1));
-        const xL = lerp(vw + 2, -sk - 2, a), xR = lerp(vw + 2, -sk - 2, c);   /* bottom x of the left / right edge */
-        ch.style.display = 'block';
-        ch.style.clipPath = `polygon(${f(xL + sk, 1)}px 0, ${f(xR + sk + 1, 1)}px 0, ${f(xR + 1, 1)}px ${f(H, 0)}px, ${f(xL, 1)}px ${f(H, 0)}px)`;
-        /* type: number rises, EN slides in from the right, JP follows; everything leaves faster than the panel */
-        const tn = eo(seg(p, 0.12, 0.4)), te = eo(seg(p, 0.1, 0.48)), tj = eo(seg(p, 0.28, 0.52)), dr = seg(p, 0.3, 0.75);
-        const out = -c * vw * 0.55;
-        noW.style.transform = `translate(${f(out * 1.1 - dr * 14, 1)}px, ${f((1 - tn) * 70, 1)}px)`; noW.style.opacity = f(tn, 3);
-        en.style.transform = `translateX(${f((1 - te) * vw * 0.3 - dr * 30 + out * 1.25, 1)}px)`; en.style.opacity = f(te, 3);
-        jp.style.transform = `translate(${f(out * 0.9 - dr * 10, 1)}px, ${f((1 - tj) * 24, 1)}px)`; jp.style.opacity = f(tj, 3);
-        bar.style.transform = `translateX(${f(out, 1)}px) scaleX(${f(eo(seg(p, 0.22, 0.5)), 3)})`;
+        const vw = S.vw, H = S.vh - S.hdr, sk = H * SLANT, X0 = vw + 2, X1 = -sk - 2;
+        /* panels: the pale pre-layer leads in and trails out */
+        const aP = io(seg(p, 0, 0.24)), a = io(seg(p, 0.05, 0.3)), c = io(seg(p, 0.68, 0.94)), cP = io(seg(p, 0.74, 1));
+        pre.style.display = ch.style.display = 'block';
+        panel(pre, lerp(X0, X1, aP), lerp(X0, X1, cP), sk, H);
+        const xL = lerp(X0, X1, a), xR = lerp(X0, X1, c);
+        panel(ch, xL, xR, sk, H);
+        /* red hairline on the moving edge */
+        const ex = a < 1 ? xL : xR, eo2 = a < 1 ? (a > 0 ? 1 : 0) : (c > 0 && c < 1 ? 1 : 0);
+        edge.setAttribute('x1', f(ex + sk, 1)); edge.setAttribute('y1', 0); edge.setAttribute('x2', f(ex, 1)); edge.setAttribute('y2', f(H, 0));
+        edge.style.opacity = eo2;
+        /* content leaves with the panel, in layers */
+        const out = -c * vw * 0.6, dr = seg(p, 0.3, 0.72);
+        inner.style.transform = `translate(${f(out * 1.15 - dr * 18, 1)}px, -50%)`;
+        num.style.transform = `translate(${f(out * 0.8 + dr * 26, 1)}px, -52%)`;
+        rail.style.transform = `translateX(${f(out, 1)}px)`;
+        /* meta + bar */
+        const tm = eo(seg(p, 0.14, 0.3));
+        meta.style.opacity = f(tm, 3); meta.style.transform = `translateY(${f((1 - tm) * 14, 1)}px)`;
+        bar.style.transform = `scaleX(${f(eo(seg(p, 0.3, 0.48)), 3)})`;
+        /* EN: 3D stagger flip, then a heavier weight rolls across (Dynamic Weight) */
+        const n = L.length, wc = lerp(-0.35, 1.35, seg(p, 0.36, 0.74));
+        L.forEach((l, k) => {
+          const t = eo(seg(p, 0.15 + (0.16 * k) / Math.max(1, n - 1), 0.29 + (0.16 * k) / Math.max(1, n - 1)));
+          const pos = (k + 0.5) / n, bump = Math.exp(-((pos - wc) ** 2) / (2 * 0.075 * 0.075));
+          l.style.transform = `perspective(700px) translateY(${f((1 - t) * 0.35, 3)}em) rotateX(${f((1 - t) * -96, 1)}deg)`;
+          l.style.opacity = f(Math.min(1, t * 1.6), 3);
+          l.style.fontWeight = Math.round(lerp(120, 300, t) + 560 * bump);
+        });
+        /* JP: characters de-blur in turn */
+        const m = J.length;
+        J.forEach((cEl, k) => {
+          const t = eo(seg(p, 0.3 + (0.14 * k) / Math.max(1, m - 1), 0.4 + (0.14 * k) / Math.max(1, m - 1)));
+          cEl.style.opacity = f(t, 3); cEl.style.filter = t < 1 ? `blur(${f((1 - t) * 10, 1)}px)` : '';
+          cEl.style.transform = `translateY(${f((1 - t) * 0.45, 3)}em)`;
+        });
+        /* numeral: guides draw, the outline traces, a faint fill comes in, the guides go */
+        const tg = seg(p, 0.16, 0.34), tq = seg(p, 0.22, 0.36), gOut = 1 - seg(p, 0.52, 0.64);
+        G.rects.forEach((r) => { const len = +r.dataset.len; r.style.strokeDasharray = len; r.style.strokeDashoffset = f(len * (1 - eo(tg)), 1); });
+        G.sq.forEach((q, k) => { const t = seg(tq, k / G.sq.length * 0.7, k / G.sq.length * 0.7 + 0.3); q.style.opacity = f(t, 3); });
+        G.lbl.forEach((t) => { t.style.opacity = f(seg(p, 0.26, 0.36), 3); });
+        guides.style.opacity = f(gOut, 3);
+        const td = io(seg(p, 0.18, 0.5));
+        digits.style.strokeDashoffset = f(DL * (1 - td), 0);
+        digits.style.fillOpacity = f(0.08 * seg(p, 0.42, 0.6), 3);
+        digits.style.strokeOpacity = f(lerp(0.8, 0.34, seg(p, 0.46, 0.62)), 3);
+        /* rail: in, then the red line runs from the last chapter to this one */
+        const tr = eo(seg(p, 0.2, 0.34));
+        rail.style.opacity = f(tr, 3);
+        const w0 = Math.max(0, idx - 1) * 20, w1 = idx * 20;
+        prog.style.width = f(lerp(w0, w1, io(seg(p, 0.32, 0.56))), 2) + '%';
+        stops[idx].style.setProperty('--on', f(seg(p, 0.5, 0.58), 3));
         /* sections: the old one is pushed left and pales as the panel covers it; the new one is under the panel when it opens */
         b.o.style.transform = `translateX(${f(-a * 70, 1)}px)`; veil(b.o, a * 0.8);
         b.hideI = p < 0.3;
         b.i.style.transformOrigin = iMid();
-        b.i.style.transform = `${hold(b)} scale(${f(1.06 - 0.06 * c, 4)})`;
+        b.i.style.transform = `${hold(b)} scale(${f(1.06 - 0.06 * cP, 4)})`;
       }
     };
   }
@@ -384,71 +481,49 @@
     };
   }
 
-  /* ======================= X4 Ribbon: the FV ribbon returns as a twisting band that sweeps across at 21° and reveals the next section ======================= */
-  async function ribbon() {
-    const T = await three(); if (!T) return null;
-    const cv = canvas3d('tx3d--top');
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    R.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const scene = new T.Scene(), cam = new T.OrthographicCamera(0, 1, 0, -1, -10, 10);
-    const NS = 84, NP = 120;   /* strands × points */
-    const pos = new Float32Array(NS * (NP - 1) * 2 * 3), col = new Float32Array(pos.length);
-    const geo = new T.BufferGeometry();
-    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-    const mesh = new T.LineSegments(geo, new T.LineBasicMaterial({ vertexColors: true }));
-    mesh.frustumCulled = false; mesh.renderOrder = 1; scene.add(mesh);
-    /* a soft light core under the strands: it hides the seam where the two sections meet */
-    const tc = document.createElement('canvas'); tc.width = 256; tc.height = 2;
-    const g2 = tc.getContext('2d'), grd = g2.createLinearGradient(0, 0, 256, 0);
-    [[0, 0], [0.28, 0.9], [0.5, 0.97], [0.72, 0.9], [1, 0]].forEach(([o, a]) => grd.addColorStop(o, `rgba(255,255,255,${a})`));
-    g2.fillStyle = grd; g2.fillRect(0, 0, 256, 2);
-    const core = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(tc), transparent: true, depthTest: false }));
-    core.rotation.z = -RAD21; core.frustumCulled = false; scene.add(core);
-    const ca = new T.Color(), cb = new T.Color(), cc = new T.Color();
-    const sn = Math.sin(RAD21), cs = Math.cos(RAD21);
-    const P = new Float32Array(NP * 3), Cl = new Float32Array(NP * 3);
-    let X = -1e4, ph = 0, on = false;
-    function draw(t) {
-      const vw = S.vw, vh = S.vh, my = (vh + S.hdr) / 2, Lb = (vh / cs) * 1.3, Wd = Math.min(260, vw * 0.17) + 40;
-      ca.set(hexOf(cssVar('--acc'), '#0D267B')); cb.set(hexOf(cssVar('--wv-bg'), '#ffffff'));
-      const tau = t * 0.0006 + ph * 5;
-      let v = 0;
-      for (let j = 0; j < NS; j++) {
-        const u = (j / (NS - 1)) * 2 - 1;
-        for (let k = 0; k < NP; k++) {
-          const s = (k / (NP - 1) - 0.5) * Lb, sl = s / Lb;
-          const phi = sl * Math.PI * 2.6 + tau, cph = Math.cos(phi), sph = Math.sin(phi);
-          const w = Wd * (0.8 + 0.2 * Math.sin(sl * 4.1 + tau * 0.7));
-          const off = u * w * cph + 26 * Math.sin(sl * 5 + tau * 1.3) + 3 * Math.sin(sl * 31 + j * 0.37 + tau * 2.2);
-          const ax = X + s * sn, ay = my - s * cs;   /* axis goes up and to the right ("/") */
-          P[k * 3] = ax + off * cs; P[k * 3 + 1] = -(ay + off * sn); P[k * 3 + 2] = 0;
-          const depth = 0.5 + 0.5 * sph * u;   /* the half of the band turned toward you is darker */
-          cc.copy(cb).lerp(ca, 0.3 + 0.66 * depth);
-          Cl[k * 3] = cc.r; Cl[k * 3 + 1] = cc.g; Cl[k * 3 + 2] = cc.b;
-        }
-        for (let k = 0; k < NP - 1; k++) {
-          pos.set(P.subarray(k * 3, k * 3 + 6), v); col.set(Cl.subarray(k * 3, k * 3 + 6), v); v += 6;
-        }
-      }
-      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-      core.position.set(X, -my, -1); core.scale.set(Wd * 1.5, Lb, 1);
-      R.render(scene, cam);
-    }
+  /* ======================= X4 Ribbon: the FV ribbon (Interference Ribbons, 2D) returns and sweeps across on the 21° axis ======================= */
+  function ribbon() {
+    if (!window.InterferenceRibbons || !LP.addWaves) return null;
+    const cv = document.createElement('canvas'); cv.className = 'tx-rib'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    /* the FV ribbon's look (js/w11.js S.fv + its options), stood up on the brand diagonal: angle 69° = 21° from vertical, "/" */
+    const rib = LP.addWaves(cv, { transparent: true, interactive: false, clickPulse: false, hoverPulses: false, tapPulse: false, intro: false, introPulse: false,
+      lineWidth: 1.4, curl: 0.3, depth: 0.7, stripes: 1.8, speed: 0.55, spin: 0.3, dprCap: 1.5,
+      angle: 69, amplitude: 0.26, ribbonWidth: 0.3, twist: 1.4, waveLength: 1.25, wires: 96, glow: 0.5 }, 'fv');
+    let on = false, lastP = -1, lastT = 0, boost = 0, pulsed = 0;
+    const reach = () => (0.15 + 0.26 * 0.55) * S.vh;   /* half band + swing, px */
     return {
       always: () => on,
-      measure() { R.setSize(S.vw, S.vh, false); cam.left = 0; cam.right = S.vw; cam.top = 0; cam.bottom = -S.vh; cam.updateProjectionMatrix(); },
-      end() { on = false; cv.style.visibility = 'hidden'; },
-      run(b, p) {
-        const vw = S.vw, vh = S.vh, hdr = S.hdr, H = vh - hdr, my = (vh + hdr) / 2, Wd = Math.min(260, vw * 0.17) + 40, sk = vh * SLANT;
-        const e = 0.8 * p + 0.2 * io(p);   /* nearly linear: the band is on screen for most of the scroll */
-        X = lerp(vw + Wd + sk * 0.7, -Wd - sk * 0.7, e); ph = p;
-        const xa = (sy) => X + (my - sy) * SLANT;   /* axis x at a screen y */
-        b.i.style.transform = hold(b);
-        b.i.style.clipPath = `polygon(${f(xa(hdr), 1)}px 0, ${f(vw + 40, 0)}px 0, ${f(vw + 40, 0)}px ${f(H, 0)}px, ${f(xa(vh), 1)}px ${f(H, 0)}px)`;
-        b.o.style.transform = `translateX(${f(-e * 60, 1)}px)`; veil(b.o, e * 0.5);
-        on = true; cv.style.visibility = 'visible';
-      },
-      frame(y, t, act) { if (act && on) draw(t); }
+      start(b) { pulsed = 0; lastP = -1; },
+      end() { on = false; cv.classList.remove('is-on'); rib.dyn.boost = 0; },
+      run(b, p, t) {
+        const vw = S.vw, vh = S.vh, hdr = S.hdr, my = (vh + hdr) / 2, sk = (vh - hdr) * 0.5 * SLANT, R = reach();
+        const e = 0.75 * p + 0.25 * io(p);
+        const X = lerp(vw + R + sk, -R - sk, e);   /* axis x at the middle of the content area */
+        /* the ribbon: centre on the axis (height units from the canvas centre, y up) */
+        rib.o.posXw = null; rib.o.posX = (X - vw / 2) / vh; rib.o.posY = (vh / 2 - my) / vh;
+        /* a light pulse runs along the strands as the band enters and again halfway */
+        if (pulsed === 0 && p > 0.02) { rib.spawn(-1.3, 0, 1.5, 0); pulsed = 1; }
+        if (pulsed === 1 && p > 0.5) { rib.spawn(-1.3, 0, 1.3, 0); pulsed = 2; }
+        /* scroll speed hurries the strands a little */
+        if (lastP >= 0 && t > lastT) boost = lerp(boost, Math.min(2.5, (Math.abs(p - lastP) / (t - lastT)) * 1800), 0.2);
+        lastP = p; lastT = t; rib.dyn.boost = boost;
+        /* the next section shows to the right of the ribbon's centre line (the curve the strands follow), so the seam runs
+           under the strands like one more wire */
+        const i = b.i, g = rib.geo(), t0 = rib.drift, ext = 0.5 * Math.sqrt(g.aspect * g.aspect + 1) + Math.hypot(g.px, g.py) + g.A + 0.3;
+        const pts = [];
+        for (let k = 0; k <= 48; k++) {
+          const sa = ext - (2 * ext * k) / 48;   /* top of the screen first ("/" rises to the right) */
+          const cl = g.A * (0.62 * Math.sin(sa * g.K + t0 * 0.55) + 0.28 * Math.sin(sa * g.K * 1.83 - t0 * 0.37 + 1.7) + 0.1 * Math.sin(sa * g.K * 3.1 + t0 * 0.71 + 4.1));
+          const ux = g.px + sa * g.cos - cl * g.sin, uy = g.py + sa * g.sin + cl * g.cos;
+          pts.push([vw / 2 + ux * vh, vh / 2 - uy * vh - hdr]);   /* screen → the held section's box (its top is under the header) */
+        }
+        const R2 = vw + 60;
+        i.style.clipPath = `polygon(${pts.map(([x, y]) => f(x, 1) + 'px ' + f(y, 1) + 'px').join(', ')}, ${R2}px ${f(pts[48][1], 0)}px, ${R2}px ${f(pts[0][1], 0)}px)`;
+        i.style.transform = hold(b);
+        b.o.style.transform = `translateX(${f(-e * 50, 1)}px)`; veil(b.o, e * 0.35);
+        if (!on) { on = true; cv.classList.add('is-on'); }
+      }
     };
   }
 

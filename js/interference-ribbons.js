@@ -156,13 +156,13 @@ void main() {
         speed: 0.7, spin: 0.35, pulseSpeed: 1.1, pulseStrength: 1, hoverBoost: 1,
         hoverPulses: true, clickPulse: true, interactive: true, hoverReach: 0.035, hoverStrength: 1, tapPulse: false, paused: false, quality: 1,
         posX: 0, posXw: null, posY: 0, glowL: 0.68, glowC: 1.3, lightGlow: 0.22, lightCore: 0.62, intro: true, introPulse: true,
-        hoverGlowIntensity: 100, dprCap: 1.75, host: null
+        hoverGlowIntensity: 100, dprCap: 1.75, host: null, transparent: false
       }, opts);
       this.dyn = { angle: 0, posX: 0, posY: 0, boost: 0, zoom: 1 };
       this.drift = 0; this.spinPh = 0; this.flow = 0;
       this.hov = 0; this.hovT = 0; this.lastV = 9; this.lastSpawn = 0;
       this.pulses = []; this.t0 = null;
-      const gl = (this.gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: true }));
+      const gl = (this.gl = canvas.getContext('webgl', { antialias: false, alpha: !!this.o.transparent, depth: false, stencil: false, premultipliedAlpha: true }));
       if (!gl) { console.error('InterferenceRibbons: WebGL unavailable'); canvas.classList.add('no-gl'); return; }
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error('InterferenceRibbons shader:', gl.getShaderInfoLog(s)); return null; } return s; };
@@ -225,6 +225,8 @@ void main() {
         this.Dk = mixc(this.A, [0, 0, 0.06], 0.45);
       }
       this.Gl = light ? vividOKLCH(this.A, this.o.glowL, this.o.glowC) : mixc(this.B, [1, 1, 1], 0.4);
+      /* transparent: an overlay over the page. Ink (light) clears to nothing; glow (dark) clears to black and screens onto the page */
+      if (this.o.transparent) this.c.style.mixBlendMode = light ? '' : 'screen';
       if (this.prog) this.render(performance.now(), true);
     }
     /* the same centre line / turn the shader uses, for pointer hit-tests */
@@ -295,7 +297,8 @@ void main() {
       const bw = Math.max(1, Math.round((c.clientWidth || 1200) * dpr)), bh = Math.max(1, Math.round((c.clientHeight || 800) * dpr));
       if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
       gl.viewport(0, 0, bw, bh);
-      gl.clearColor(this.bg[0], this.bg[1], this.bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (o.transparent) gl.clearColor(0, 0, 0, this.light ? 0 : 1); else gl.clearColor(this.bg[0], this.bg[1], this.bg[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       const wires = clamp(Math.round(o.wires * (o.densityMul != null ? o.densityMul : 1)), 4, MAXW);
       const lineW = clamp(o.lineWidth * (o.lineMul != null ? o.lineMul : 1), 0.3, 12) * dpr;
       const inten = o.intensity * (1 + (this.light ? 0 : 0.3) * hb) * (0.25 + 0.75 * intro);   /* light: hover tints (uHov), it doesn't add ink */
