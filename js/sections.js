@@ -435,11 +435,17 @@
   const W1VIS = { pipe: (el) => pipeVis(+el.dataset.n || 70), orb: () => orbVis(), ret: () => retVis() };
   document.querySelectorAll('[data-w1vis]').forEach((el) => { const f = W1VIS[el.dataset.w1vis]; if (f) el.outerHTML = f(el); });
 
-  /* version switcher */
-  const files = window.LP_VSW || [['v1-laser-dark.html', 'V1 Dark'], ['v2-laser-light.html', 'V2 Light'], ['v3-wires-light.html', 'V3 Wires'], ['v4-ace-neon.html', 'V4 Neon A'], ['index.html', 'Index']];
-  const here = location.pathname.split('/').pop();
-  const sw = document.createElement('nav'); sw.className = 'vsw';
-  sw.innerHTML = files.map((f) => `<a href="${f[0]}" class="${f[0] === here ? 'is-on' : ''}">${f[1]}</a>`).join('');
-  document.body.appendChild(sw);
+  /* version switcher (demo only). window.LP_VSW = false leaves it out (hand-off package);
+     an entry [href, label, 'dl'] is a download button, shown first */
+  const files = window.LP_VSW === false ? [] : window.LP_VSW || [['v1-laser-dark.html', 'V1 Dark'], ['v2-laser-light.html', 'V2 Light'], ['v3-wires-light.html', 'V3 Wires'], ['v4-ace-neon.html', 'V4 Neon A'], ['index.html', 'Index']];
+  if (files.length) {
+    const here = location.pathname.split('/').pop();
+    const dlIc = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg>';
+    const sw = document.createElement('nav'); sw.className = 'vsw';
+    const dl = files.filter((f) => f[2] === 'dl'), nav = files.filter((f) => f[2] !== 'dl');
+    sw.innerHTML = dl.map((f) => `<a href="${f[0]}" class="vsw__dl" download title="${f[3] || ''}">${dlIc}<span>${f[1]}</span></a><i class="vsw__sep" aria-hidden="true"></i>`).join('')
+      + nav.map((f) => `<a href="${f[0]}" class="${f[0] === here ? 'is-on' : ''}">${f[1]}</a>`).join('');
+    document.body.appendChild(sw);
+  }
   window.LPX = { miniViz };
 })();

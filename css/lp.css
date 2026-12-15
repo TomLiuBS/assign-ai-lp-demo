@@ -476,6 +476,10 @@ h1, h2, h3, .sh__h, .fttl { word-break: auto-phrase; }
 .vsw a:hover { color: #fff; }
 .vsw a.is-on { background: #fff; color: #121316; }
 .is-static .vsw, .is-embed .vsw { display: none; }
+.vsw a.vsw__dl { gap: 7px; padding: 0 14px 0 11px; color: #fff; background: rgba(255,255,255,.13); }
+.vsw a.vsw__dl:hover { background: rgba(255,255,255,.24); }
+.vsw__dl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vsw__sep { flex: none; width: 1px; margin: 7px 2px; background: rgba(255,255,255,.16); }
 
 /* =========================================================
    Narrow screens (SP)

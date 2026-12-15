@@ -163,7 +163,7 @@
       </div>
     </div>
     <button type="button" class="wvt__fab" aria-expanded="false" aria-controls="wvt-panel"><i class="wvt__dot"></i>${I.tune}<span>Theme</span><span class="wvt__chev">${I.chev}</span></button>`;
-  document.body.appendChild(ui);
+  if (cfg.panel !== false) document.body.appendChild(ui);   /* WV.panel = false: theme fixed by WV, no panel (hand-off package) */
   const $ = (s) => ui.querySelector(s), $$ = (s) => [...ui.querySelectorAll(s)];
   const fab = $('.wvt__fab'), picker = $('input[type="color"]'), hexIn = $('.wvt__hex');
   const open = (on) => { ui.classList.toggle('is-open', on); fab.setAttribute('aria-expanded', on); try { localStorage.setItem('wvt-open', on ? '1' : '0'); } catch (e) {} };
