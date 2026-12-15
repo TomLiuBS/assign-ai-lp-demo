@@ -154,7 +154,7 @@ void main() {
         wires: 64, lineWidth: 1.6, ribbonWidth: 0.24, amplitude: 0.6, waveLength: 1, angle: 42,
         twist: 1.6, curl: 0.25, depth: 0.65, stripes: 2.2, colorFlow: 0.04, glow: 0.45, intensity: 1,
         speed: 0.7, spin: 0.35, pulseSpeed: 1.1, pulseStrength: 1, hoverBoost: 1,
-        hoverPulses: true, clickPulse: true, interactive: true, paused: false, quality: 1,
+        hoverPulses: true, clickPulse: true, interactive: true, hoverReach: 0.035, hoverStrength: 1, tapPulse: false, paused: false, quality: 1,
         posX: 0, posXw: null, posY: 0, glowL: 0.68, glowC: 1.3, lightGlow: 0.22, lightCore: 0.62, intro: true, introPulse: true,
         hoverGlowIntensity: 100, dprCap: 1.75, host: null
       }, opts);
@@ -189,6 +189,11 @@ void main() {
       const host = (this.host = this.o.host || canvas.parentElement);
       host.addEventListener('pointermove', (e) => this.onMove(e));
       host.addEventListener('pointerleave', () => { this.hovT = 0; this.lastV = 9; });
+      /* tapPulse: a touch anywhere near the ribbon sends one pulse through every strand (touch has no hover) */
+      host.addEventListener('pointerdown', (e) => {
+        if (!this.o.interactive || !this.o.tapPulse || e.pointerType === 'mouse' || e.target.closest('a, button, input, label, .wvt, .vsw')) return;
+        const h = this.hit(e); if (h.over) this.spawn(h.s, 0, 1.5, 0);
+      });
       host.addEventListener('click', (e) => {
         if (!this.o.interactive || !this.o.clickPulse || e.target.closest('a, button, input, label, .wvt')) return;
         const h = this.hit(e); this.spawn(h.s, 0, 1.7, 0);
@@ -240,7 +245,7 @@ void main() {
       const lat = (ly - cl) / Math.sqrt(1 + dc * dc);
       const phi = s * g.TW + this.spinPh + 0.55 * Math.sin(s * g.K * 0.6 - t * 0.31), cp = Math.cos(phi);
       const span = g.hw * Math.max(Math.abs(cp), 0.12);
-      return { s, over: Math.abs(lat) < span + 0.035, v: clamp(lat / (2 * g.hw * (Math.abs(cp) < 0.12 ? 0.12 * Math.sign(cp || 1) : cp)), -0.5, 0.5) };
+      return { s, over: Math.abs(lat) < span + this.o.hoverReach, v: clamp(lat / (2 * g.hw * (Math.abs(cp) < 0.12 ? 0.12 * Math.sign(cp || 1) : cp)), -0.5, 0.5) };
     }
     onMove(e) {
       if (!this.o.interactive) return;
@@ -249,7 +254,7 @@ void main() {
       const h = this.hit(e), now = performance.now();
       if (!h.over) { this.lastV = 9; return; }
       if (Math.abs(h.v - this.lastV) > 0.045 || now - this.lastSpawn > 220) {
-        this.spawn(h.s, h.v, 1, 0.035); this.lastV = h.v; this.lastSpawn = now;
+        this.spawn(h.s, h.v, this.o.hoverStrength, 0.035); this.lastV = h.v; this.lastSpawn = now;
       }
     }
     spawn(s, v, str, w) {

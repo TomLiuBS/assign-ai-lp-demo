@@ -113,7 +113,7 @@
       root.classList.add('is-ranked'); cards[0].classList.add('is-top');
       dn.forEach((l) => l.classList.add('is-on'));
       await sleep(550); ans.classList.add('is-on');
-      await sleep(3400); if (g !== gen) return; run();
+      await sleep(+root.dataset.hold || 3400); if (g !== gen) return; run();   /* data-hold: W11 keeps the proposal up longer (its AI draft) */
     }
     cards.forEach((c) => {
       c.addEventListener('pointerenter', () => root.classList.add('is-peek'));

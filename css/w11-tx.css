@@ -1,0 +1,40 @@
+/* W11 scroll-transition versions (v3-w11-tx.html?tx=…, js/w11-tx.js). The W11 layout is untouched. */
+
+/* measuring (w11.js / w11-tx.js): the plain layout, without sticky, transforms or clips */
+html.tx-measure body > section, html.tx-measure body > footer, html.tx-measure [data-txb] {
+  position: relative !important; top: auto !important; transform: none !important; clip-path: none !important; filter: none !important; }
+
+/* which version is open */
+.txcap { position: fixed; right: 16px; bottom: 66px; z-index: 100; max-width: 360px; margin: 0; padding: 10px 14px 11px; border-radius: 12px;
+  background: rgba(18,19,22,.86); color: rgba(255,255,255,.82); font: 500 11.5px/1.65 var(--ff-jp); box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: none; }
+.txcap b { display: block; margin-bottom: 3px; font: 700 12px/1.3 var(--ff-en); letter-spacing: .06em; color: #fff; }
+.txcap { transition: opacity .5s, transform .5s; }
+.txcap.is-hide { opacity: 0; transform: translateY(6px); }
+.vsw:hover ~ .txcap { opacity: 1; transform: none; }
+.is-static .txcap { display: none; }
+@media (max-width: 960px) { .txcap { left: 12px; right: 12px; bottom: 112px; max-width: none; } }
+
+/* per-block versions (T2 Drum, T4 Focus): the transform follows the scroll every frame, so no transform transition */
+[data-txb] { will-change: transform; transition-property: color, background-color, border-color, box-shadow !important; }
+html[data-tx="focus"] [data-txb] { will-change: transform, filter; }
+
+/* T1 Stack: sheets with a rounded top edge and a soft theme-tinted shadow; the covered sheet sinks and pales */
+html[data-tx="stack"] body > section, html[data-tx="stack"] body > footer { position: sticky !important; will-change: transform; }   /* beats .w6page .lapp / .w11o … relative */
+html[data-tx="stack"] body > section:not(.w6fv) { background-color: var(--wv-bg) !important; }   /* w6.css clears [data-themable] with !important */
+html[data-tx="stack"] .tx-sheet { border-radius: calc(28px * var(--rs, 1)) calc(28px * var(--rs, 1)) 0 0;
+  box-shadow: 0 -24px 50px -28px color-mix(in srgb, var(--acc) 34%, transparent), 0 -1px 0 color-mix(in srgb, var(--acc) 10%, transparent); }
+html[data-tx="stack"] footer.tx-sheet { overflow: clip; }
+.tx-veil { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: var(--wv-bg); opacity: var(--veil, 0); }
+
+/* T3 Slash: opaque sections (the window shows the new one, the old one stays outside it) + the slash's two hairlines */
+html[data-tx="slash"] body > section, html[data-tx="slash"] body > footer { position: relative; will-change: transform, clip-path; }
+html[data-tx="slash"] .tx-sl:not(.lapp):not(.ftr) { background-color: var(--wv-bg) !important; }
+.tx-slash { position: fixed; inset: 0; z-index: 45; width: 100vw; height: 100vh; pointer-events: none; overflow: visible; }
+.tx-slash line { stroke: var(--acc); stroke-width: 1; opacity: 0; }
+
+/* three.js versions */
+.tx3d { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; }
+.tx3d--back { z-index: 0; opacity: 0; }
+.tx3d--top { z-index: 45; visibility: hidden; }
+html[data-tx="field"] .tx-over { position: relative; z-index: 1; }

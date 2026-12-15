@@ -312,3 +312,34 @@ html.w11page, html.w11page body { overflow-x: clip; }
   .lapp__dl { grid-column: 2; justify-self: start; }
   .lapp__txt { text-wrap: pretty; }
 }
+
+/* =========================================================
+   2026-12-15 motion round (React Bits Pro ideas, rebuilt in vanilla)
+   ========================================================= */
+/* concept: the key phrase of each sentence gets a pale theme-colour marker that sweeps in once the sentence lights up */
+.w11hl { padding: 0 .1em; margin: 0 -.1em; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(color-mix(in srgb, var(--acc) 14%, transparent), color-mix(in srgb, var(--acc) 14%, transparent)) no-repeat 0 92% / 0% 42%;
+  transition: background-size .9s var(--ease) .2s, color .5s; }
+.w3c__s.is-on .w11hl { background-size: 100% 42%; color: color-mix(in srgb, var(--acc) 72%, var(--txt)); }
+/* ② 面談音声 pill: waveform (played part in the theme colour) + time + state */
+.w11page .w4rd__audio { gap: 8px; }
+.w11wave { position: relative; flex: none; width: 83px; height: 14px; }
+.w11wave svg { position: absolute; left: 0; top: 0; display: block; fill: color-mix(in srgb, var(--txt) 20%, transparent); }
+.w11wave__on { position: absolute; inset: 0; clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }
+.w11wave__on svg { fill: var(--acc); }
+.w11wave__head { position: absolute; top: -4px; bottom: -4px; left: calc(var(--p, 0) * 100%); width: 1px; background: var(--acc); opacity: 0; transition: opacity .3s; }
+.w11wave.is-live .w11wave__head { opacity: 1; }
+.w11page .w4rd__time { min-width: 30px; font-variant-numeric: tabular-nums; }
+/* ③ proposal draft: typed by the agent, completed by AI in grey, accepted with Tab */
+.ret__draft { margin-top: 7px; display: flex; align-items: center; white-space: nowrap; font-size: 11.5px; line-height: 18px; font-weight: 500; color: var(--txt); }
+.ret__draft .caret { flex: none; width: 1.5px; height: 13px; margin: 0 1px; background: var(--acc); }
+.ret__draft.is-taken .caret { display: none; }   /* no gap left between the typed part and the accepted part */
+.ret__ghost { color: var(--txt-3); opacity: 0; filter: blur(3px); transition: opacity .5s, filter .5s, color .45s; }
+.ret__draft.is-ghost .ret__ghost { opacity: .8; filter: none; }
+.ret__draft.is-taken .ret__ghost { color: var(--txt); opacity: 1; }
+.ret__tab { flex: none; margin-left: 8px; height: 17px; padding: 0 5px; border-radius: calc(4px * var(--rs, 1)); border: 1px solid var(--ln-strong); background: var(--panel);
+  font: 500 9.5px/15px var(--ff-en); color: var(--txt-3); opacity: 0; transform: translateY(2px); transition: opacity .35s, transform .3s var(--ease), background .2s, color .2s, border-color .2s; }
+.ret__draft.is-ghost .ret__tab { opacity: 1; transform: none; }
+.ret__draft.is-press .ret__tab { background: var(--acc); border-color: var(--acc); color: var(--on-acc); transform: scale(.9); }
+.ret__draft.is-taken .ret__tab { opacity: 0; }
+#f3 .ret__links { height: 372px; }   /* the stage grew to 396 for the draft line; keep the link drawing on its 520×372 grid */
