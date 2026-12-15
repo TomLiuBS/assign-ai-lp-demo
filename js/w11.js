@@ -32,6 +32,9 @@
     dOut: { angle: -2, posX: 0.00, posY: -0.36, amplitude: 0.14, ribbonWidth: 0.20, twist: 1.3, waveLength: 1.4, wires: 84, glow: 0.45, op: 0.9 },
     rest: { angle: -2, posX: 0.00, posY: -0.44, amplitude: 0.10, ribbonWidth: 0.14, twist: 1.0, waveLength: 1.6, wires: 64, glow: 0.35, op: 0.35 }
   };
+  /* 2026-12-15: the ribbon belongs to the FV only. It fades out as the FV scrolls away (fv → cIn) and stays off
+     for the rest of the page; the section poses above are kept so it can come back by restoring their op. */
+  Object.keys(S).forEach((k) => { if (k !== 'fv') S[k].op = 0; });
   const KEYS = Object.keys(S.fv);
   const wave = LP.addWaves(cv, Object.assign({ host: document.body, clickPulse: false, lineWidth: 1.4, curl: 0.3, depth: 0.7, stripes: 1.8, speed: 0.55, spin: 0.3, dprCap: 1.5 }, S.fv), 'fv');
   const marks = () => qsa('.w6m').filter((m) => S[m.dataset.wave] && !(LP.sp() && m.dataset.sp === '0'));
@@ -81,6 +84,8 @@
     o.angle = s.angle; o.posX = s.posX; o.posY = s.posY; o.amplitude = s.amplitude; o.ribbonWidth = s.ribbonWidth;
     o.twist = s.twist; o.waveLength = s.waveLength; o.wires = Math.round(s.wires); o.glow = s.glow;
     setVar(cv, 'opacity', s.op.toFixed(2));
+    /* faded out: take the canvas out so its IntersectionObserver stops the render loop (the body shows the same ground) */
+    setVar(cv, 'display', s.op < 0.005 ? 'none' : '');
   }
   function parallax(y) {
     const mid = y + L.vh / 2;
