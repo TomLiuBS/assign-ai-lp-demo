@@ -248,3 +248,67 @@ html.w11page, html.w11page body { overflow-x: clip; }
   .w11news__list { width: 100%; }
   .w11news__head { flex-direction: column; align-items: flex-start; }
 }
+
+/* =========================================================
+   2026-12-15 tablet (721–960): the SP stack stretched to 900px gave 60-character lines, 880px-wide
+   conference photos and one number per row. Between 721 and 960 the sections go back to desktop-like
+   columns; ≤720 keeps the phone stack.
+   ========================================================= */
+/* site.css hides the header nav at ≤1100; the nav carried margin-left:auto, so the CTA slid next to the logo */
+@media (max-width: 1100px) { .w11page .hdr__cta { margin-left: auto; } }
+
+@media (min-width: 721px) and (max-width: 960px) {
+  .w11page .hdr__cta { gap: 10px; }
+  .w11page .hdr__cta .btn--outline { display: inline-flex; }
+
+  /* concept: heading + CTA left, sentences on the rail right */
+  .w11c .w3c__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); column-gap: 0; padding: 96px 0 88px; }
+  .w11c .w3c__side { padding-right: 32px; }
+  .w11c .w3c__sticky { position: sticky; top: calc(var(--hdr-h) + 56px); }
+  .w11c .w3c__h { font-size: 28px; }
+  .w11c .w3c__cta { margin-top: 32px; }
+  .w11c .w3c__cta .lbtn { width: 100%; }
+  .w11c .w3c__flow { margin-top: 0; padding: 40px 0 40px 40px; }
+  .w11c .w3c__s { font-size: 18px; margin-bottom: 44px; }
+  .w11c .w3c__s::before { left: -45px; }   /* 40 padding + 5 half bullet */
+
+  /* feature cards: visual on top, text in two columns (number + title | body) */
+  .w11page .w6card { padding: 12px; }
+  .w11page .w6card__txt { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 40px; row-gap: 0; align-content: start; padding: 26px 22px 24px; }
+  .w11page .w6card__txt > div:not(.w6card__top) { display: contents; }
+  .w11page .w6card__top { grid-column: 1; grid-row: 1; }
+  .w11page .w6card__eyebrow { grid-column: 1; grid-row: 2; margin-top: 18px; }
+  .w11page .w6card__ttl { grid-column: 1; grid-row: 3; font-size: 20px; }
+  .w11page .w6card__ttl br { display: revert; }
+  .w11page .w6card__body { grid-column: 2; grid-row: 2 / span 2; margin-top: 12px; }
+
+  /* data: the three figures side by side again */
+  .w11n { flex-direction: row; gap: 24px; }
+  .w11n__div { width: 1px; height: auto; min-height: 140px; }
+  .w11n__lbl { font-size: 16px; }
+  .w11n__num b { font-size: 58px; }
+  .w11n__num span { padding-bottom: 9px; font-size: 15px; }
+  .w11d .data__in { padding-bottom: 190px; }
+
+  /* outreach: event + X side by side, conference cards in three columns */
+  .w11o__side { display: grid; grid-template-columns: minmax(0, 1fr) 280px; }   /* X card needs ~280 for its one-line name */
+  .w11o__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .w11o__img { height: 190px; }
+  .w11o__ov b { font-size: 28px; }
+
+  /* news: featured left, list right */
+  .w11news__head { flex-direction: row; align-items: flex-end; }
+  .w11news__grid { flex-direction: row; gap: 32px; }
+  .w11news__feat { flex: 0 0 52%; width: auto; }
+  .w11news__list { width: auto; }
+  .w11news__list a { padding: 18px 0; }
+  .w11news__ft { word-break: auto-phrase; text-wrap: pretty; }
+  .w11news__t { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; word-break: auto-phrase; }   /* narrow list: 2 lines, not cut at 20 characters */
+
+  /* app: phones left, copy + download right */
+  .lapp__in { grid-template-columns: 230px minmax(0, 1fr); align-items: center; gap: 20px 40px; padding: 48px 32px; }
+  .lapp__ph { grid-row: 1 / span 2; height: 280px; }
+  .lapp__ph img { width: 300px; left: -26px; top: -10px; }
+  .lapp__dl { grid-column: 2; justify-self: start; }
+  .lapp__txt { text-wrap: pretty; }
+}

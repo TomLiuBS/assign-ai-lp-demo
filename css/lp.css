@@ -480,6 +480,15 @@ h1, h2, h3, .sh__h, .fttl { word-break: auto-phrase; }
 .vsw a.vsw__dl:hover { background: rgba(255,255,255,.24); }
 .vsw__dl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .vsw__sep { flex: none; width: 1px; margin: 7px 2px; background: rgba(255,255,255,.16); }
+/* Download only (standalone): the bar is the button, same 40px pill as the Theme button on the left */
+.vsw--solo { padding: 0; background: rgba(18,19,22,.88); box-shadow: 0 10px 30px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.08); }
+.vsw--solo a.vsw__dl { height: 40px; gap: 8px; padding: 0 16px 0 14px; background: transparent; }
+.vsw--solo a.vsw__dl:hover { background: rgba(255,255,255,.1); }
+/* full demo switcher on narrow desktops: one line, scrolls sideways, never runs under the Theme button (left) */
+@media (min-width: 961px) {
+  .vsw:not(.vsw--solo) { max-width: calc(100vw - 200px); overflow-x: auto; scrollbar-width: none; }
+  .vsw a { white-space: nowrap; flex: none; }
+}
 
 /* =========================================================
    Narrow screens (SP)
@@ -542,6 +551,8 @@ h1, h2, h3, .sh__h, .fttl { word-break: auto-phrase; }
   .lapp__copy { white-space: normal; }
   .vsw { left: 12px; right: 12px; transform: none; overflow-x: auto; scrollbar-width: none; }
   .vsw a { white-space: nowrap; flex: none; }
+  .vsw.vsw--solo { left: auto; right: 12px; bottom: 12px; overflow: visible; }
+  .vsw--solo ~ .wvt { bottom: 12px; }   /* no full-width bar to clear: both pills sit on the same line */
   .ftr__bar-in { flex-wrap: wrap; height: auto; padding: 18px 0; gap: 12px 20px; width: calc(100% - 40px); }
   .ftr__bar nav { flex-wrap: wrap; gap: 8px 18px; padding-left: 0; border-left: 0; width: 100%; font-size: 12px; }
   .ftr__bar nav span { white-space: nowrap; }

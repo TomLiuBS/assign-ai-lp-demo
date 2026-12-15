@@ -443,6 +443,7 @@
     const dlIc = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10"/></svg>';
     const sw = document.createElement('nav'); sw.className = 'vsw';
     const dl = files.filter((f) => f[2] === 'dl'), nav = files.filter((f) => f[2] !== 'dl');
+    if (!nav.length) sw.classList.add('vsw--solo');   // Download only (standalone): a compact pill, not a full-width bar on SP
     sw.innerHTML = dl.map((f) => `<a href="${f[0]}" class="vsw__dl" download="${f[4] || ''}" title="${f[3] || ''}">${dlIc}<span>${f[1]}</span></a>`).join('')
       + (dl.length && nav.length ? '<i class="vsw__sep" aria-hidden="true"></i>' : '')
       + nav.map((f) => `<a href="${f[0]}" class="${f[0] === here ? 'is-on' : ''}">${f[1]}</a>`).join('');
