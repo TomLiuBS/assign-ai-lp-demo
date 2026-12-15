@@ -1,7 +1,7 @@
 /* W11 scroll-transition versions, round 2 (2026-12-15). Loaded by v3-w11-tx.html after w11.js; ?tx=flip|chapter|warp|ribbon|line|cascade|none.
    Every section boundary FV→concept→features→data→outreach→news becomes a scene change: the outgoing section is pinned (sticky),
    a runway spacer adds scroll length, and the incoming section is held at the top of the screen (counter-translated) while the
-   version's effect plays with progress p 0→1. At p = 1 the incoming section is exactly where normal scrolling puts it, so the page
+   version's effect plays with progress p 0→1. Before each scene the outgoing section stays pinned for a reading pause (HOLD). At p = 1 the incoming section is exactly where normal scrolling puts it, so the page
    simply continues. X3 uses three.js (same CDN as W7–W10); X4 reuses the FV's Interference Ribbons. w11.js and this file measure with html.tx-measure (no sticky,
    transforms or clips). ?static and prefers-reduced-motion show the page without transitions. */
 (function () {
@@ -64,6 +64,7 @@
     }
   });
   const RUN = MODES[mode][3];
+  const HOLD = 0.45;   /* reading pause: a section that has arrived stays pinned for this many screen heights of scroll before the next change starts */
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const PROPS = ['transform', 'transformOrigin', 'opacity', 'clipPath', 'backgroundColor', 'filter', 'borderRadius', 'boxShadow', 'pointerEvents', 'backfaceVisibility'];
   function reset(el) {
@@ -76,12 +77,12 @@
   function measure() {
     html.classList.add('tx-measure');
     S.vh = innerHeight; S.vw = innerWidth; S.hdr = hdrEl ? hdrEl.offsetHeight : 0;
-    const r = Math.round(RUN * S.vh * (LP.sp() ? 0.8 : 1));
-    B.forEach((b) => { b.run.style.height = r + 'px'; });
+    const sp = LP.sp() ? 0.8 : 1, r = Math.round(RUN * S.vh * sp), h = Math.round(HOLD * S.vh * sp);
+    B.forEach((b) => { b.run.style.height = r + h + 'px'; });
     B.forEach((b) => {
       b.oh = b.o.offsetHeight; b.ot = docTop(b.o); b.it = docTop(b.i); b.ih = b.i.offsetHeight;
       b.topS = Math.min(S.hdr, S.vh - b.oh);   /* the outgoing section pins when its bottom meets the screen (or under the header) */
-      b.y0 = b.ot - b.topS; b.y1 = b.it - S.hdr; b.D = Math.max(1, b.y1 - b.y0);
+      b.y0 = b.ot - b.topS + h; b.y1 = b.it - S.hdr; b.D = Math.max(1, b.y1 - b.y0);   /* the pause comes first, the scene keeps its own length */
       b.o.style.top = b.topS + 'px';
     });
     S.docH = html.scrollHeight;
