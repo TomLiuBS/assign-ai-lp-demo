@@ -78,15 +78,27 @@ html[data-tx="flip"] .tx-i { overflow: clip; }
   .tx-ch__rail li span { display: none; }
 }
 
-/* X5 Line: a field behind the cards, the red career line in the gap between them, and the chapter label beside it */
+/* X5 Line: navy field, the chapter map (cover cards behind, the career line + stops on top), all in one camera */
 html[data-tx="line"] .tx-sec { overflow: clip; }
-.tx-field { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; background: var(--field, #E3E9EF); }
-.tx-line { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; opacity: 0; overflow: visible; }
-.tx-line line { stroke: var(--red, #D70C18); stroke-width: 2; }
-.tx-line rect { fill: var(--red, #D70C18); }
-.tx-lbl { position: fixed; left: 0; top: 0; z-index: 1; margin: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; opacity: 0; pointer-events: none; }
-.tx-lbl b { font: 500 30px/1 var(--ff-mincho); color: var(--red, #D70C18); }
-.tx-lbl span { font: 500 12px/1 var(--ff-en); letter-spacing: .14em; text-transform: uppercase; color: var(--ink, #242424); }
+.tx-field { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; background: var(--acc, #0D267B); }
+html:not(.mode-light) .tx-field { background: color-mix(in srgb, var(--acc, #6d83ff) 26%, #070b14); }   /* dark: a deep blue map, not the bright accent */
+.tx-world { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; opacity: 0; overflow: visible; }
+.tx-world--back { z-index: 1; }
+.tx-world--top { z-index: 40; }
+.tx-ghost { position: absolute; border-radius: 44px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 0 max(60px, calc((100vw - 1100px) / 2)); box-sizing: border-box; }
+.tx-ghost__no { margin: 0 0 18px; font: 500 120px/1 var(--ff-mincho); color: var(--red, #D70C18); display: flex; align-items: baseline; gap: 18px; }
+.tx-ghost__no span { font: 400 22px/1 var(--ff-en); letter-spacing: .14em; color: var(--ink, #242424); opacity: .5; }
+.tx-ghost__en { margin: 0 0 22px; font: 300 112px/1 var(--ff-en); letter-spacing: -.01em; text-transform: uppercase; color: var(--acc, #0D267B); white-space: nowrap; }
+.tx-ghost__jp { margin: 0; font: 700 40px/1.4 var(--ff-jp); font-feature-settings: "palt"; color: var(--ink, #242424); }
+.tx-path { position: absolute; left: 0; top: 0; overflow: visible; }
+.tx-path .is-walked { stroke: var(--red-03, #FF6161); stroke-width: 7; stroke-linecap: square; }
+.tx-path .is-ahead { stroke: rgba(255,255,255,.42); stroke-width: 2; }
+.tx-head { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; background: var(--red-03, #FF6161); }
+.tx-stop { position: absolute; display: flex; align-items: center; gap: 22px; white-space: nowrap; color: #fff; transform: translate(-13px, -50%); }
+.tx-stop i { width: 26px; height: 26px; flex: none; border: 3px solid rgba(255,255,255,.8); background: var(--acc, #0D267B); box-sizing: border-box; }
+.tx-stop.is-past i { background: var(--red-03, #FF6161); border-color: var(--red-03, #FF6161); }
+.tx-stop b { font: 500 96px/1 var(--ff-mincho); color: var(--red-03, #FF6161); margin-left: 12px; }
+.tx-stop span { font: 400 30px/1 var(--ff-en); letter-spacing: .14em; text-transform: uppercase; }
 
 /* X6 Cascade: block transforms follow the scroll every frame, so no transform transition on them */
 [data-txb] { will-change: transform, opacity; transition-property: color, background-color, border-color, box-shadow !important; }

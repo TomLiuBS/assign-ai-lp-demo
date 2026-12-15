@@ -20,9 +20,9 @@
     none:    ['X0', 'Off', 'W11 のまま（通常のスクロール）', 0],
     flip:    ['X1', 'Flip', 'セクションがページのようにめくれ上がって奥へ倒れ、その下から次のセクションが現れる（最初だけ、次のページが下から起き上がる）', 0.35],
     chapter: ['X2', 'Chapter', '章扉が 21° で画面を横切る。数字のアウトラインが描かれ、英字が1文字ずつ起き上がり、下の線で5つの章のどこにいるかを示す', 0.95],
-    warp:    ['X3', 'Warp 3D', 'three.js：奥行きのある通路を一気に進む。前のセクションは手前へ抜け、次のセクションが奥から近づく', 0.5],
+    warp:    ['X3', 'Warp 3D', 'three.js：セクションごとの立体空間を飛び抜ける（キャリアの線／3つのAI活用／データのタワー／発信の波／ニュースの螺旋）。カメラの動きも章ごとに変わる', 0.7],
     ribbon:  ['X4', 'Ribbon', 'FV と同じリボンが 21° に立って画面を横切り、通ったあとに次のセクションが現れる', 0.45],
-    line:    ['X5', 'Line', 'カメラが引いてセクションがカードになり、21° の赤い線に沿って次のセクションへ進む（キャリアを点ではなく線で支える）', 0.65],
+    line:    ['X5', 'Line', 'カメラが上空へ引き、章が並ぶ地図が奥へ傾く。赤いキャリアの線を次の章までたどって降りる（キャリアを点ではなく線で支える）', 0.95],
     cascade: ['X6', 'Cascade', '前のセクションの要素が順に奥へ抜け、次のセクションの要素が下から順に組み上がる', 0.5]
   };
   const q = new URLSearchParams(location.search);
@@ -65,7 +65,7 @@
   });
   const RUN = MODES[mode][3];
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
-  const PROPS = ['transform', 'transformOrigin', 'opacity', 'clipPath', 'filter', 'borderRadius', 'boxShadow', 'pointerEvents', 'backfaceVisibility'];
+  const PROPS = ['transform', 'transformOrigin', 'opacity', 'clipPath', 'backgroundColor', 'filter', 'borderRadius', 'boxShadow', 'pointerEvents', 'backfaceVisibility'];
   function reset(el) {
     PROPS.forEach((k) => { el.style[k] = ''; });
     el.style.setProperty('--veil', '0'); el.style.zIndex = el.dataset.txz || '';
@@ -112,13 +112,15 @@
     if (impl.frame) impl.frame(y, t, B.find((b) => b.st === 1) || null);
   }
   function loop(t) {
+    /* late layout (images, fonts) changed the page: measure again (only between scenes, at most twice a second) */
+    if (S.re && t - (S.reT || 0) > 500 && !B.some((b) => b.st === 1) && Math.abs(html.scrollHeight - S.docH) > 40) { S.reT = t; S.docH = html.scrollHeight; S.re(); }
     const y = scrollY;
     if (impl && (y !== lastY || dirty || (impl.always && impl.always()))) { lastY = y; dirty = false; update(y, t); }
     requestAnimationFrame(loop);
   }
   function start(m) {
     impl = m;
-    let rq = 0; const re = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(measure); };
+    let rq = 0; const re = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(measure); }; S.re = re;
     addEventListener('resize', re); addEventListener('load', re);
     if (document.fonts) document.fonts.ready.then(re);
     measure();
@@ -298,50 +300,85 @@
     };
   }
 
-  /* ======================= X5 Line: camera pulls back, travels along a red 21° line to the next section, pushes in ======================= */
+  /* ======================= X5 Line: the camera rises over a map of the chapters and travels the red career line =======================
+     Sections become cards on a navy field. The map tilts back like a crawl (passed chapters recede, the next one comes up toward
+     you), the red line runs through every chapter stop, its head travels to the next chapter, and the camera dives in.
+     One camera for everything: every layer gets perspective(P) rotateX(tilt) scale(s) translate(world − target), with its
+     transform-origin on the same screen point, so the separate elements share one 3D space. */
   function line() {
-    const field = document.createElement('i'); field.className = 'tx-field'; field.setAttribute('aria-hidden', 'true');
+    const CH = { concept: ['01', 'Service Concept'], features: ['02', 'Service Feature'], data: ['03', 'Our Data'], outreach: ['04', 'Outreach'], news: ['05', 'News'] };
     const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tx-line'); svg.setAttribute('aria-hidden', 'true');
-    const ln = document.createElementNS(NS, 'line'), hd = document.createElementNS(NS, 'rect');
-    hd.setAttribute('width', 8); hd.setAttribute('height', 8);
-    svg.append(ln, hd);
-    const lbl = document.createElement('p'); lbl.className = 'tx-lbl'; lbl.setAttribute('aria-hidden', 'true');
+    const field = document.createElement('i'); field.className = 'tx-field'; field.setAttribute('aria-hidden', 'true');
+    const back = document.createElement('div'); back.className = 'tx-world tx-world--back'; back.setAttribute('aria-hidden', 'true');
+    const top = document.createElement('div'); top.className = 'tx-world tx-world--top'; top.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'tx-path');
+    const ahead = document.createElementNS(NS, 'line'), walked = document.createElementNS(NS, 'line'), head = document.createElement('i');
+    ahead.setAttribute('class', 'is-ahead'); walked.setAttribute('class', 'is-walked'); head.className = 'tx-head';
+    svg.append(ahead, walked); top.append(svg);
     const bg = qs('.w6bg');
     if (bg) bg.after(field); else document.body.prepend(field);
-    field.after(svg); svg.after(lbl);
-    const CH = { concept: ['01', 'Service Concept'], features: ['02', 'Service Feature'], data: ['03', 'Our Data'], outreach: ['04', 'Outreach'], news: ['05', 'News'] };
+    field.after(back); document.body.appendChild(top);
+    let stops = [], ghosts = [];   /* per scene: chapter stops on the line (marker + label) and cover cards for the other chapters */
+    const jpOf = (sec) => { const h = qs('.sh__h, .w3c__h', sec); if (!h) return ''; const sp = qs('span:not(.dim)', h); return (sp ? sp.textContent : h.textContent).trim(); };
+    function build(b) {
+      [...top.querySelectorAll('.tx-stop')].forEach((e) => e.remove()); back.textContent = ''; top.append(head);
+      const vh = S.vh, hdr = S.hdr, G = vh * 0.36, cardH = vh - hdr, CAP = vh * 1.3;
+      /* world = the screen at p = 0. The outgoing card ends where it ends on screen; the next waits G below, on the slash */
+      const oBot = b.topS + b.oh, oTop = oBot - Math.min(b.oh, CAP);
+      const yI = oBot + G, iBot = yI + Math.min(b.ih, CAP);
+      const xAt = (y) => -(y - hdr) * SLANT;   /* a card whose top is at y sits here, so its own view is on the line */
+      b.w = { G, oTop, oBot, yI, iBot, Dx: xAt(yI) };
+      const cards = [];   /* [section, top] in order down the line */
+      const prev = chain[b.k - 1], next = chain[b.k + 2];
+      if (prev && CH[prev.id]) cards.push([prev, oTop - G - cardH, true]);
+      cards.push([b.o, oTop, false], [b.i, yI, false]);
+      if (next) cards.push([next, iBot + G, true]);
+      stops = cards.filter(([sec]) => CH[sec.id]).map(([sec, y, ghost]) => {
+        const st = document.createElement('div'); st.className = 'tx-stop';
+        st.innerHTML = `<i></i><b>${CH[sec.id][0]}</b><span>${CH[sec.id][1]}</span>`;
+        const ym = y - G * 0.5;
+        st.style.left = f(S.vw / 2 - (ym - (S.vh + hdr) / 2) * SLANT, 1) + 'px'; st.style.top = f(ym, 1) + 'px';
+        top.appendChild(st);
+        if (ghost) {
+          const g = document.createElement('div'); g.className = 'tx-ghost';
+          g.style.cssText = `left:${f(xAt(y), 1)}px;top:${f(y, 1)}px;width:${S.vw}px;height:${f(cardH, 0)}px;background:${sec.style.getPropertyValue('--txg') || 'var(--bg)'}`;
+          g.innerHTML = `<p class="tx-ghost__no">${CH[sec.id][0]}<span>/ 05</span></p><p class="tx-ghost__en">${CH[sec.id][1]}</p><p class="tx-ghost__jp">${jpOf(sec)}</p>`;
+          back.appendChild(g);
+        }
+        return { st, y: ym };
+      });
+      b.w.yTop = cards[0][1] - G; b.w.yBot = cards[cards.length - 1][1] + cardH + G;
+    }
     return {
-      measure() { svg.setAttribute('viewBox', `0 0 ${S.vw} ${S.vh}`); },
-      start(b) { const c = CH[b.i.id] || ['', '']; lbl.innerHTML = `<b>${c[0]}</b><span>${c[1]}</span>`; },
-      end() { field.style.opacity = 0; svg.style.opacity = 0; lbl.style.opacity = 0; },
+      measure() { svg.setAttribute('width', S.vw); svg.setAttribute('height', S.vh); },
+      start(b) { build(b); },
+      end() { [field, back, top].forEach((e) => { e.style.opacity = 0; }); },
       run(b, p) {
-        const vw = S.vw, vh = S.vh, hdr = S.hdr, G = vh * 0.32, Dy = vh + G - hdr, Dx = -Dy * SLANT;   /* the next section waits down-left, on the slash */
-        const zo = io(seg(p, 0, 0.26)), zi = io(seg(p, 0.74, 1)), z = zo - zi;
-        const s = 1 - 0.26 * z, qq = io(seg(p, 0.12, 0.88));
-        const T = [-Dx * qq, -Dy * qq], C = [vw / 2, (vh + hdr) / 2];
-        const scr = (x, y) => [C[0] + s * (x + T[0] - C[0]), C[1] + s * (y + T[1] - C[1])];
-        const place = (el, wx, wy, top0) => {
-          const [X, Y] = scr(wx, wy);
-          el.style.transformOrigin = '0 0';
-          el.style.transform = `translate(${f(X, 1)}px, ${f(Y - top0, 1)}px) scale(${f(s, 4)})`;
-          el.style.borderRadius = f(30 * z, 1) + 'px';
-          el.style.boxShadow = `0 ${f(40 * z, 0)}px ${f(90 * z, 0)}px rgba(26,35,45,${f(0.14 * z, 3)})`;
+        if (!b.w) build(b);
+        const vw = S.vw, vh = S.vh, hdr = S.hdr, w = b.w, C = [vw / 2, (vh + hdr) / 2], P = Math.round(vh * 1.6);
+        const zo = io(seg(p, 0, 0.28)), zi = io(seg(p, 0.72, 1)), z = zo - zi;
+        const s = 1 - 0.52 * z, th = 42 * z, rz = -5 * z * Math.sin(Math.PI * seg(p, 0, 1));
+        const q = io(seg(p, 0.14, 0.86)), Tx = w.Dx * q, Ty = (w.yI - hdr) * q;
+        const cam = (el, wx, wy, top0) => {
+          el.style.transformOrigin = `${f(C[0], 1)}px ${f(C[1] - top0, 1)}px`;
+          el.style.transform = `perspective(${P}px) rotateX(${f(th)}deg) rotateZ(${f(rz)}deg) scale(${f(s, 4)}) translate(${f(wx - Tx, 1)}px, ${f(wy - top0 - Ty, 1)}px)`;
         };
-        place(b.o, 0, b.topS, b.topS);
-        place(b.i, Dx, vh + G, b.it - scrollY);
-        field.style.opacity = f(z, 3);
-        /* the line: the camera path through the content centre; it shows in the gap between the two cards */
-        const yb = b.topS + b.oh, yt = vh + G, xAt = (y) => vw / 2 + (y - C[1]) * (Dx / Dy);
-        const d = eo(seg(p, 0.06, 0.34)), fade = 1 - seg(p, 0.8, 0.94);
-        const ya = yb - 30, yz = lerp(yb - 30, yt + 30, d);
-        const A = scr(xAt(ya), ya), Z = scr(xAt(yz), yz);
-        ln.setAttribute('x1', f(A[0], 1)); ln.setAttribute('y1', f(A[1], 1)); ln.setAttribute('x2', f(Z[0], 1)); ln.setAttribute('y2', f(Z[1], 1));
-        hd.setAttribute('x', f(Z[0] - 4, 1)); hd.setAttribute('y', f(Z[1] - 4, 1));
-        svg.style.opacity = f(fade * seg(p, 0.04, 0.1), 3);
-        const ym = (yb + yt) / 2, M = scr(xAt(ym), ym);
-        lbl.style.transform = `translate(${f(M[0] + 22, 1)}px, ${f(M[1] - 14, 1)}px)`;
-        lbl.style.opacity = f(seg(p, 0.2, 0.34) * fade, 3);
+        /* the two real sections, cut to card length with rounded corners */
+        const R = f(44 * z, 1), cap = vh * 1.3;
+        cam(b.o, 0, b.topS, b.topS);
+        if (b.o.id === 'fv') b.o.style.setProperty('background-color', `color-mix(in srgb, var(--wv-bg) ${f(z * 100, 1)}%, transparent)`, 'important');   /* the FV has no ground of its own */
+        b.o.style.clipPath = `inset(${f(Math.max(0, b.oh - cap), 0)}px 0 0 0 round ${R}px)`;
+        cam(b.i, w.Dx, w.yI, b.it - scrollY);
+        b.i.style.clipPath = `inset(0 0 ${f(Math.max(0, b.ih - cap), 0)}px 0 round ${R}px)`;
+        cam(back, 0, 0, 0); cam(top, 0, 0, 0);
+        field.style.opacity = back.style.opacity = f(z, 3);
+        /* the career line: walked part in red up to the head, the way ahead as a hairline */
+        const lx = (y) => C[0] - (y - C[1]) * SLANT, yh = C[1] + Ty + lerp(-0.12, 0.12, q) * vh;
+        const set = (el, y1, y2) => { el.setAttribute('x1', f(lx(y1), 1)); el.setAttribute('y1', f(y1, 1)); el.setAttribute('x2', f(lx(y2), 1)); el.setAttribute('y2', f(y2, 1)); };
+        set(walked, w.yTop, yh); set(ahead, yh, w.yBot);
+        head.style.left = f(lx(yh), 1) + 'px'; head.style.top = f(yh, 1) + 'px';
+        stops.forEach((o) => o.st.classList.toggle('is-past', o.y <= yh));
+        top.style.opacity = f(seg(p, 0.06, 0.2) * (1 - seg(p, 0.8, 0.94)), 3);
       }
     };
   }
@@ -408,74 +445,205 @@
     return new T.BufferGeometry().setFromPoints(pts);
   }
 
-  /* ======================= X3 Warp: the camera surges down a wireframe corridor; sections fly past / arrive from depth ======================= */
+  /* ======================= X3 Warp: the camera flies through one 3D zone per section =======================
+     Every scene change is a flight of G units into the next section's zone, each built from that section's own content and
+     flown with its own camera move:
+       01 Concept  — the career line: a red line grows ahead of the camera and joins square markers (points become a line),
+                     with the three key phrases of the concept along it. Camera rises and banks.
+       02 Features — the three AI uses: the pipeline (Figma → rules.md → コード生成 → #200), a ring waveform for the interview
+                     audio (the camera passes through it), and a grid of job cards with one match. Camera does a barrel roll.
+       03 Data     — a field of bars; three towers carry the real figures (100万人 / 4000+ / 10000+). Camera swoops up and
+                     looks down over it.
+       04 Outreach — signal rings sent out ahead, the co-host names on a turning ring, the sponsor years on stage screens.
+                     Camera banks into a turn.
+       05 News     — a helix of article cards with their date. Camera corkscrews.
+     The chapter number + name flies past in the middle of each change. */
   async function warp() {
     const T = await three(); if (!T) return null;
     const cv = canvas3d('tx3d--back', qs('.w6bg'));
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     R.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, 0.1, 120);
-    scene.fog = new T.Fog(0xffffff, 4, 40);
-    const K = 0.004, G = 30;   /* units per px of reading scroll; units per scene change (one gate) */
-    const mat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.34 });
-    const gmat = new T.LineBasicMaterial({ color: 0x0d267b, transparent: true, opacity: 0.85 });
-    const smat = new T.MeshBasicMaterial({ color: 0x0d267b });
-    const W = 5.6, H = 3.3;
-    let grp = null, seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, 0.1, 140);
+    scene.fog = new T.Fog(0xffffff, 5, 44);
+    const K = 0.004, G = 42;   /* units per px of reading scroll; units flown per scene change */
     const camZ = (y) => -(K * y + G * B.reduce((a, b) => a + io(clamp((y - b.y0) / b.D)), 0));
-    function build() {
-      if (grp) { scene.remove(grp); grp.traverse((o) => o.geometry && o.geometry.dispose()); }
-      grp = new T.Group(); scene.add(grp); seed = 5;
-      const L = -camZ(S.docH) + 50, rails = [];
-      [[-W, -H], [W, -H], [W, H], [-W, H]].forEach(([x, y]) => rails.push(x, y, 8, x, y, -L));
-      [-W / 3, W / 3].forEach((x) => rails.push(x, -H, 8, x, -H, -L));
-      const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rails, 3));
-      grp.add(new T.LineSegments(rg, mat));
-      const n = Math.round(L / 1.6);
-      for (let k = 0; k < n; k++) {
-        const side = k % 3, z = 4 - rnd() * L, w = 0.5 + rnd() * 0.8, h = w * (0.6 + rnd() * 0.5);
-        const m = new T.Line(rectGeo(T, w, h, 0.06), mat);
-        if (side < 2) { m.position.set((side ? 1 : -1) * W, (rnd() * 2 - 1) * (H - h - 0.3), z); m.rotation.y = ((side ? -1 : 1) * Math.PI) / 2; }
-        else { m.position.set((rnd() * 2 - 1) * (W - w - 0.3), -H, z); m.rotation.x = -Math.PI / 2; }
-        grp.add(m);
-      }
-      B.forEach((b) => {   /* one gate per scene change, passed in the middle of it */
-        const z = camZ(b.y0 + b.D * 0.5) - 1.5, fr = new T.Group();
-        fr.add(new T.Line(rectGeo(T, W, H, 0.12), gmat));
-        [[-W, -H], [W, -H], [W, H], [-W, H]].forEach(([x, y]) => { const m = new T.Mesh(new T.PlaneGeometry(0.12, 0.12), smat); m.position.set(x, y, 0); fr.add(m); });
-        fr.position.z = z; grp.add(fr);
-      });
-    }
+    const CH = [['01', 'Service Concept'], ['02', 'Service Feature'], ['03', 'Our Data'], ['04', 'Outreach'], ['05', 'News']];
+    const TAU = Math.PI * 2;
+    /* each scene's camera move: offset, roll, look offset and FOV kick for progress p (all back to rest at p = 0 and 1) */
+    const kickOf = (p) => Math.sin(Math.PI * p);
+    const MOVES = [
+      (p) => { const k = kickOf(p); return { x: -0.6 * k, y: 1.3 * k, roll: -0.24 * k, lx: 0, ly: -0.8 * k, fov: 18 * k }; },
+      (p) => { const k = kickOf(p); return { x: 0, y: 0, roll: TAU * io(seg(p, 0.12, 0.88)), lx: 0, ly: 0, fov: 24 * k }; },
+      (p) => { const k = kickOf(p); return { x: 0.8 * k, y: 4.2 * k, roll: 0.1 * k, lx: 0, ly: -6.5 * k, fov: 14 * k }; },
+      (p) => { const k = kickOf(p); return { x: 3 * k, y: 0.4 * k, roll: -0.42 * k, lx: 4.5 * k, ly: 0, fov: 16 * k }; },
+      (p) => { const k = kickOf(p), a = TAU * p; return { x: 1.4 * Math.sin(a), y: 0.8 * (1 - Math.cos(a)), roll: -0.5 * Math.sin(a), lx: 0, ly: 0, fov: 20 * k }; }
+    ];
+    const moveOf = (b, p) => (MOVES[b.k] || MOVES[0])(p);
+
+    let grp = null, anim = [], disposables = [];
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
     addEventListener('pointermove', (e) => { ptr.tx = e.clientX / innerWidth - 0.5; ptr.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
-    let cz = null, settle = 0;
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    function colours() {
+      const light = html.classList.contains('mode-light');
+      return { light, ink: light ? hexOf(cssVar('--acc'), '#0D267B') : '#C8D2F0', red: light ? '#D70C18' : '#FF6161', bg: hexOf(cssVar('--wv-bg'), light ? '#ffffff' : '#0b1220') };
+    }
+    /* text on a plane (canvas texture), height h in world units; lines = [{t, f (css font), c, gap}] */
+    function label(lines, h, align = 'left') {
+      const c = document.createElement('canvas'), x = c.getContext('2d'), sc = 2;
+      let W = 0, H = 0;
+      lines.forEach((l) => { x.font = l.f; l.w = x.measureText(l.t).width; l.h = parseFloat(l.f.match(/(\d+)px/)[1]) * 1.25 + (l.gap || 0); W = Math.max(W, l.w); H += l.h; });
+      c.width = Math.ceil((W + 16) * sc); c.height = Math.ceil((H + 8) * sc);
+      x.scale(sc, sc); x.textBaseline = 'top';
+      let y = 4;
+      lines.forEach((l) => { x.font = l.f; x.fillStyle = l.c; x.fillText(l.t, align === 'center' ? 8 + (W - l.w) / 2 : 8, y + (l.gap || 0)); y += l.h; });
+      const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+      const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+      const w = (h * c.width) / c.height, geo = new T.PlaneGeometry(w, h);
+      if (align === 'left') geo.translate(w / 2, 0, 0);
+      disposables.push(tex, mat);
+      return new T.Mesh(geo, mat);
+    }
+    const lineMat = (col, op) => { const m = new T.LineBasicMaterial({ color: col, transparent: true, opacity: op }); disposables.push(m); return m; };
+    const flat = (col, op = 1) => { const m = new T.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, side: T.DoubleSide }); disposables.push(m); return m; };
+    const seg3 = (pts, mat) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); return new T.LineSegments(g, mat); };
+    const square = (sz, mat) => new T.Mesh(new T.PlaneGeometry(sz, sz), mat);
+
+    function build() {
+      if (grp) { scene.remove(grp); grp.traverse((o) => o.geometry && o.geometry.dispose()); disposables.forEach((d) => d.dispose()); }
+      grp = new T.Group(); scene.add(grp); anim = []; disposables = []; seed = 7;
+      const C = colours(), FF = { jp: cssVar('--ff-jp') || 'sans-serif', en: cssVar('--ff-en') || 'Heebo, sans-serif', mi: '"Shippori Mincho B1", serif' };
+      const thin = lineMat(C.ink, 0.32), mid = lineMat(C.ink, 0.6), strong = lineMat(C.ink, 0.9), redL = lineMat(C.red, 0.95);
+      const inkF = flat(C.ink), redF = flat(C.red);
+      B.forEach((b, k) => {
+        const zMid = camZ(b.y0 + b.D * 0.5), z0 = camZ(b.y0 + b.D * 0.3);
+        const z1 = B[k + 1] ? camZ(B[k + 1].y0 + B[k + 1].D * 0.3) : camZ(S.docH) - 14;
+        const L = z0 - z1, at = (t) => z0 - L * t;
+        const zone = new T.Group(); grp.add(zone);
+        /* the chapter title flies past mid-change */
+        const tt = label([{ t: CH[k][0], f: `500 120px ${FF.mi}`, c: C.red }, { t: CH[k][1].toUpperCase(), f: `300 64px ${FF.en}`, c: C.ink, gap: 6 }], 2.2);
+        tt.position.set(1.1, -0.2, zMid - 9); zone.add(tt);
+        if (k === 0) {   /* ---------- 01 Concept: the career line ---------- */
+          const pts = [];
+          for (let t = 0; t <= 1.0001; t += 1 / 60) pts.push(new T.Vector3(-3.2 + 5.6 * t + 0.9 * Math.sin(t * 7), -2.3 + 3.6 * t + 0.5 * Math.sin(t * 11 + 1), at(-0.05 + 1.05 * t)));
+          const curve = new T.CatmullRomCurve3(pts), tube = new T.TubeGeometry(curve, 420, 0.045, 6, false);
+          const tm = new T.Mesh(tube, redF); zone.add(tm);
+          const total = tube.index.count;
+          for (let t = 0.02; t < 1; t += 0.035) { const q = square(0.2, inkF); q.position.copy(curve.getPoint(t)); zone.add(q); const tk = curve.getPoint(t); zone.add(seg3([tk.x, tk.y - 0.18, tk.z, tk.x, -3.4, tk.z], thin)); }
+          [['中長期のキャリアプラン', 0.22], ['伴走型の支援', 0.48], ['「人」の力', 0.74]].forEach(([t, u], n) => {
+            const pnt = curve.getPoint(u), m = label([{ t, f: `700 64px ${FF.jp}`, c: C.ink }], 0.62);
+            m.position.set(pnt.x + (n % 2 ? -3.4 : 0.5), pnt.y + 0.7, pnt.z); zone.add(m);
+          });
+          zone.add(seg3([-7, -3.4, z0 + 4, -7, -3.4, z1, 7, -3.4, z0 + 4, 7, -3.4, z1], thin));
+          anim.push((t, cz) => { tube.setDrawRange(0, Math.floor(clamp((z0 + 2 - cz + 10) / (L + 2)) * total / 6) * 6); });
+        } else if (k === 1) {   /* ---------- 02 Features: pipeline / audio ring / matching ---------- */
+          const zp = at(0.12);
+          ['Figma', 'rules.md', 'コード生成', '#200'].forEach((t, n) => {
+            const g = new T.Group(), last = n === 3;
+            g.add(new T.Line(rectGeo(T, 0.75, 0.42, 0.08), last ? redL : strong));
+            const m = label([{ t, f: `${last ? 600 : 500} 56px ${last ? FF.mi : FF.en}`, c: last ? C.red : C.ink }], 0.36, 'center');
+            m.position.z = 0.01; g.add(m);
+            g.position.set(-3.6 + n * 1.0, 1.2 - n * 0.55, zp - n * 2.6); zone.add(g);
+            if (n) zone.add(seg3([-3.6 + (n - 1) * 1.0 + 0.75, 1.2 - (n - 1) * 0.55, zp - (n - 1) * 2.6, -3.6 + n * 1.0 - 0.75, 1.2 - n * 0.55, zp - n * 2.6], mid));
+          });
+          const zr = at(0.42), NB = 120, wp = new Float32Array(NB * 6), wg = new T.BufferGeometry();
+          wg.setAttribute('position', new T.BufferAttribute(wp, 3));
+          const ring = new T.LineSegments(wg, strong); ring.position.z = zr; zone.add(ring);
+          const ring2 = new T.Line(rectGeo(T, 3.9, 3.9, 3.85), thin); ring2.position.z = zr; zone.add(ring2);
+          const lb = label([{ t: '面談音声 04:30', f: `500 48px ${FF.jp}`, c: C.ink }, { t: 'NEEDS BOARD', f: `500 30px ${FF.en}`, c: C.red, gap: 4 }], 0.7);
+          lb.position.set(-1.1, 3.3, zr); zone.add(lb);
+          anim.push((t) => {
+            for (let n = 0; n < NB; n++) {
+              const a = (n / NB) * TAU, v = 0.25 + 0.75 * Math.abs(Math.sin(n * 0.37 + t * 0.004) * Math.sin(n * 0.11 - t * 0.0023));
+              const r0 = 3.0, r1 = 3.0 - 1.1 * v;
+              wp.set([Math.cos(a) * r0, Math.sin(a) * r0, 0, Math.cos(a) * r1, Math.sin(a) * r1, 0], n * 6);
+            }
+            wg.attributes.position.needsUpdate = true; ring.rotation.z = t * 0.0002;
+          });
+          const zm = at(0.7), me = square(0.34, inkF); me.position.set(-3.2, -0.8, zm); zone.add(me);
+          for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+            const hit = r === 1 && c === 2, x = 1.2 + c * 1.6, y = 1.2 - r * 1.1, zc = zm - c * 0.8;
+            const g = new T.Line(rectGeo(T, 0.68, 0.42, 0.06), hit ? redL : mid); g.position.set(x, y, zc); zone.add(g);
+            zone.add(seg3([x - 0.5, y + 0.15, zc, x + 0.3, y + 0.15, zc, x - 0.5, y - 0.05, zc, x + 0.1, y - 0.05, zc], hit ? redL : thin));
+            if (c === 0 || hit) zone.add(seg3([-3.2, -0.8, zm, x - 0.68, y, zc], hit ? redL : thin));
+          }
+          const ml = label([{ t: 'MATCHING', f: `500 30px ${FF.en}`, c: C.red }, { t: '求人票解析', f: `700 48px ${FF.jp}`, c: C.ink, gap: 4 }], 0.7);
+          ml.position.set(1.0, 2.6, zm); zone.add(ml);
+        } else if (k === 2) {   /* ---------- 03 Data: a field of bars, three towers with the figures ---------- */
+          const box = new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), floor = -3.2, bars = [];
+          for (let z = z0 + 2; z > z1; z -= 1.3) for (let x = -7; x <= 7.01; x += 1.4) {
+            if (Math.abs(x) < 1.5) continue;
+            const h = 0.3 + Math.pow(rnd(), 2) * 2.6, m = new T.LineSegments(box, thin);
+            m.scale.set(0.7, h, 0.7); m.position.set(x, floor + h / 2, z); zone.add(m); bars.push([m, h]);
+          }
+          const figs = [['100', '万人', 'キャリア登録者数'], ['4000', '+', '1ヶ月の伴走連絡数'], ['10000', '+', '1ヶ月のキャリア診断数']];
+          figs.forEach(([n, u, cap], i) => {
+            const zt = at(0.2 + i * 0.25), x = i % 2 ? 3.4 : -3.4, h = 4.2 + i * 0.6;
+            const tw = new T.LineSegments(box, strong); tw.scale.set(1.2, h, 1.2); tw.position.set(x, floor + h / 2, zt); zone.add(tw); bars.push([tw, h]);
+            const cap2 = square(1.2, redF); cap2.rotation.x = -Math.PI / 2; cap2.position.set(x, floor + h + 0.001, zt); zone.add(cap2);
+            const m = label([{ t: cap, f: `700 40px ${FF.jp}`, c: C.ink }, { t: n + u, f: `500 128px ${FF.mi}`, c: C.ink, gap: 6 }], 1.5, 'center');
+            m.position.set(x, floor + h + 1.1, zt); zone.add(m);
+          });
+          anim.push((t, cz) => { bars.forEach(([m, h]) => { const g = clamp((m.position.z - cz + 26) / 14); const v = h * (0.05 + 0.95 * eo(g)); m.scale.y = v; m.position.y = floor + v / 2; }); });
+        } else if (k === 3) {   /* ---------- 04 Outreach: signals out, co-hosts around, sponsor years on screens ---------- */
+          const rings = [];
+          for (let n = 0; n < 9; n++) { const r = new T.Line(rectGeo(T, 1, 1, 0.12), lineMat(n % 3 ? C.ink : C.red, 0.8)); r.position.z = at(0.1 + n * 0.1); zone.add(r); rings.push(r); }
+          anim.push((t) => { rings.forEach((r, n) => { const u = (t * 0.00025 + n / 9) % 1; r.scale.setScalar(1.6 + 6 * eo(u)); r.material.opacity = 0.9 * (1 - u * u); }); });
+          const names = ['LayerX', 'YOUTRUST', '出前館', "Linc'well", 'Sun Asterisk', 'エクスプラザ'], orbit = new T.Group();
+          names.forEach((t, n) => { const m = label([{ t, f: `500 48px ${t.match(/[ぁ-んァ-ン一-龥]/) ? FF.jp : FF.en}`, c: C.ink }], 0.42, 'center'); const a = (n / names.length) * TAU; m.position.set(Math.cos(a) * 3.6, Math.sin(a) * 2.4, 0); orbit.add(m); });
+          orbit.position.z = at(0.35); zone.add(orbit);
+          anim.push((t) => { orbit.rotation.z = t * 0.00012; orbit.children.forEach((m) => { m.rotation.z = -orbit.rotation.z; }); });
+          [['2025', -4.2], ['2026', 4.2], ['2026', -4.2]].forEach(([yr, x], n) => {
+            const g = new T.Group(); g.add(new T.Line(rectGeo(T, 1.9, 1.1, 0.08), strong));
+            const m = label([{ t: 'プラチナスポンサー', f: `500 40px ${FF.jp}`, c: C.ink }, { t: yr, f: `500 120px ${FF.mi}`, c: C.red, gap: 4 }], 1.5, 'center');
+            m.position.z = 0.01; g.add(m); g.position.set(x, 0.6, at(0.55 + n * 0.17)); g.rotation.y = x < 0 ? 0.5 : -0.5; zone.add(g);
+          });
+        } else {   /* ---------- 05 News: a helix of article cards ---------- */
+          const cards = [], date = () => label([{ t: 'ASSIGN AGENT', f: `500 30px ${FF.en}`, c: C.ink }, { t: '2026.09.09', f: `500 44px ${FF.en}`, c: C.ink, gap: 2 }], 0.5);
+          for (let n = 0; n < 22; n++) {
+            const g = new T.Group(), first = n === 0;
+            g.add(new T.Line(rectGeo(T, 0.95, 0.62, 0.06), first ? redL : mid));
+            const d = date(); d.position.set(-0.8, 0.28, 0.01); g.add(d);
+            g.add(seg3([-0.8, -0.12, 0, 0.75, -0.12, 0, -0.8, -0.32, 0, 0.35, -0.32, 0], first ? redL : thin));
+            const a = n * 0.62, z = at(0.06 + n * 0.042);
+            g.position.set(Math.cos(a) * 3.1, Math.sin(a) * 2.2, z); g.lookAt(0, 0, z + 6); zone.add(g); cards.push(g);
+          }
+          anim.push((t) => { cards.forEach((g, n) => { g.rotation.z = Math.sin(t * 0.0006 + n) * 0.06; }); });
+        }
+      });
+    }
+    let cz = null;
+    document.addEventListener('lp:theme', () => { if (grp) build(); });
     return {
-      always: () => settle > 0,
+      always: () => true,
       measure() { R.setSize(S.vw, S.vh, false); cam.aspect = S.vw / S.vh; cam.updateProjectionMatrix(); build(); cz = null; },
       run(b, p) {
-        const P = 1100;
+        const P = 1100, mv = moveOf(b, p), rl = f(mv.roll, 4);
         b.o.style.transformOrigin = oMid(b);
-        b.o.style.transform = `perspective(${P}px) translateZ(${f(640 * Math.pow(seg(p, 0, 0.55), 1.7), 1)}px)`;
-        b.o.style.opacity = f(1 - seg(p, 0.1, 0.46), 3);
-        b.o.style.filter = `blur(${f(seg(p, 0.08, 0.46) * 7)}px)`;
+        b.o.style.transform = `perspective(${P}px) translateZ(${f(820 * Math.pow(seg(p, 0, 0.5), 1.6), 1)}px) rotateZ(${rl}rad)`;
+        b.o.style.opacity = f(1 - seg(p, 0.06, 0.34), 3);
+        b.o.style.filter = `blur(${f(seg(p, 0.04, 0.34) * 9)}px)`;
         b.i.style.transformOrigin = iMid();
-        b.i.style.transform = `${hold(b)} perspective(${P}px) translateZ(${f(-2800 * (1 - eo(seg(p, 0.22, 1))), 1)}px)`;
-        b.i.style.opacity = f(eo(seg(p, 0.22, 0.55)), 3);
-        b.hideI = p < 0.22;
+        b.i.style.transform = `${hold(b)} perspective(${P}px) translateZ(${f(-3400 * (1 - eo(seg(p, 0.42, 1))), 1)}px) rotateZ(${rl}rad)`;
+        b.i.style.opacity = f(eo(seg(p, 0.46, 0.74)), 3);
+        b.hideI = p < 0.46;   /* the zone has the screen to itself in between */
       },
       frame(y, t, act) {
-        const acc = hexOf(cssVar('--acc'), '#0D267B');
-        mat.color.set(acc); gmat.color.set(acc); smat.color.set(acc); scene.fog.color.set(hexOf(cssVar('--wv-bg'), '#ffffff'));
+        if (!grp) return;
+        const C = colours(); scene.fog.color.set(C.bg);
         const tz = camZ(y);
-        cz = cz == null ? tz : cz + (tz - cz) * 0.2;
-        settle = Math.abs(tz - cz) > 0.005 || Math.abs(ptr.tx - ptr.x) > 0.002 ? 1 : 0;
+        cz = cz == null ? tz : cz + (tz - cz) * 0.22;
         ptr.x += (ptr.tx - ptr.x) * 0.08; ptr.y += (ptr.ty - ptr.y) * 0.08;
-        const kick = act ? Math.sin(Math.PI * act.p) : 0;
-        cam.fov = 52 + 16 * kick; cam.updateProjectionMatrix();
-        cam.position.set(ptr.x * 0.9, -ptr.y * 0.6, cz);
-        cam.lookAt(ptr.x * 0.3, -ptr.y * 0.2, cz - 10);
-        mat.opacity = 0.3 + 0.25 * kick;
-        cv.style.opacity = f(clamp((y - S.vh * 0.15) / (S.vh * 0.5)), 3);   /* comes in as the FV ribbon goes */
+        const mv = act ? moveOf(act, act.p) : { x: 0, y: 0, roll: 0, lx: 0, ly: 0, fov: 0 };
+        const k = act ? kickOf(act.p) : 0;
+        cam.fov = (S.vw < S.vh ? 70 : 52) + mv.fov; cam.updateProjectionMatrix();   /* wider lens on a portrait phone */
+        cam.position.set(mv.x + ptr.x * 0.9, mv.y - ptr.y * 0.6, cz);
+        cam.up.set(Math.sin(-mv.roll), Math.cos(mv.roll), 0);
+        cam.lookAt(mv.x * 0.4 + mv.lx + ptr.x * 0.3, mv.y + mv.ly - ptr.y * 0.2, cz - 12);
+        anim.forEach((fn) => fn(t, cz));
+        /* quiet behind the text while reading, full during a change */
+        cv.style.opacity = f(clamp((y - S.vh * 0.15) / (S.vh * 0.5)) * (0.38 + 0.62 * Math.min(1, k * 1.8)), 3);
         R.render(scene, cam);
       }
     };
